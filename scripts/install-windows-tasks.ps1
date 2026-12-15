@@ -45,7 +45,7 @@ $logPath = Join-Path $stateDir "scheduler.log"
 $escapedRoot = $ProjectRoot.Replace("'", "''")
 $escapedNode = $nodePath.Replace("'", "''")
 $escapedLog = $logPath.Replace("'", "''")
-$psCommand = "Set-Location '$escapedRoot'; if (-not `$env:NO_PROXY) { `$env:NO_PROXY = 'qyapi.weixin.qq.com' }; & '$escapedNode' '--use-env-proxy' 'src/cli.ts' 'tick' *>> '$escapedLog'"
+$psCommand = "Set-Location '$escapedRoot'; if (-not `$env:NO_PROXY) { `$env:NO_PROXY = 'qyapi.weixin.qq.com' }; & '$escapedNode' '--env-file-if-exists=.env' '--use-env-proxy' 'src/cli.ts' 'tick' *>> '$escapedLog'"
 
 $action = New-ScheduledTaskAction `
     -Execute "powershell.exe" `

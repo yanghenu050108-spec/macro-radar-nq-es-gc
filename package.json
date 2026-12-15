@@ -7,11 +7,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "build-snapshot": "node --use-env-proxy src/cli.ts build-snapshot",
-    "tick": "node --use-env-proxy src/cli.ts tick",
-    "tick:dry": "node --use-env-proxy src/cli.ts tick --dry-run",
-    "preview": "node --use-env-proxy src/cli.ts preview",
-    "test-wecom": "node --use-env-proxy src/cli.ts test-wecom"
+    "build-snapshot": "node --env-file-if-exists=.env --use-env-proxy src/cli.ts build-snapshot",
+    "tick": "node --env-file-if-exists=.env --use-env-proxy src/cli.ts tick",
+    "tick:dry": "node --env-file-if-exists=.env --use-env-proxy src/cli.ts tick --dry-run",
+    "preview": "node --env-file-if-exists=.env --use-env-proxy src/cli.ts preview",
+    "test-wecom": "node --env-file-if-exists=.env --use-env-proxy src/cli.ts test-wecom"
   },
   "engines": {
     "node": ">=24.0.0"

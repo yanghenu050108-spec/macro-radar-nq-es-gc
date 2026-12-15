@@ -13,7 +13,7 @@
 //    where "|4" sets minimum star rating (3, 4, or 5).
 // 3. Add a Scriptable Lock Screen or Home Screen widget and pick this script.
 
-const DEFAULT_SNAPSHOT_URL = "";
+const DEFAULT_SNAPSHOT_URL = "https://yanghenu050108-spec.github.io/macro-radar-nq-es-gc/snapshot.json";
 const DEFAULT_MIN_STARS = 3;
 const REQUEST_TIMEOUT_SECONDS = 10;
 const REFRESH_INTERVAL_MINUTES = 30;

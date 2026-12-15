@@ -43,6 +43,8 @@ public enum SnapshotStore {
         UserDefaults(suiteName: appGroupID) != nil
     }
 
+    public static let defaultSnapshotURL = "https://yanghenu050108-spec.github.io/macro-radar-nq-es-gc/snapshot.json"
+
     public static func loadConfiguredURLString() -> String {
         if let saved = sharedDefaults.string(forKey: Keys.snapshotURL)?
             .trimmingCharacters(in: .whitespacesAndNewlines),
@@ -55,7 +57,7 @@ public enum SnapshotStore {
                 return trimmed
             }
         }
-        return ""
+        return defaultSnapshotURL
     }
 
     public static func saveConfiguredURLString(_ rawValue: String) {
