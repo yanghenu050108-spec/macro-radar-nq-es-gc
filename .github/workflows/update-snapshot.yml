@@ -39,6 +39,9 @@ jobs:
       - name: Build macro calendar snapshot
         run: npm run build-snapshot -- --force --out public/snapshot.json
 
+      - name: Sync Scriptable bridge into Pages output
+        run: cp ios-scriptable/macro-radar.js public/macro-radar.js
+
       - name: Mark static output for GitHub Pages
         run: touch public/.nojekyll
 

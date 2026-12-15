@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="宏观雷达" />
+  <meta name="theme-color" content="#090B10" />
+  <title>宏观雷达 · NQ / ES / GC</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121722;
+      --card: #181f2e;
+      --border: #263147;
+      --text: #f3f6fb;
+      --sub: #b3bed4;
+      --muted: #7c88a1;
+      --red: #ff4d57;
+      --amber: #f5a623;
+      --blue: #4ea1ff;
+      --green: #33d18c;
+      --gold: #fac73d;
+      --violet: #ab8cfa;
+      --mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #111828 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); }
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.2px; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-family: var(--mono); }
+    .refresh-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-red { background: rgba(255,77,87,.2); color: #ff8088; border: 1px solid rgba(255,77,87,.42); }
+    .b-amber { background: rgba(245,166,35,.2); color: #ffc668; border: 1px solid rgba(245,166,35,.4); }
+    .b-blue { background: rgba(78,161,255,.18); color: #8ac4ff; border: 1px solid rgba(78,161,255,.35); }
+    .b-green { background: rgba(51,209,140,.16); color: #67e6b2; border: 1px solid rgba(51,209,140,.35); }
+    .session-text { margin-top: 8px; font-size: 13px; color: var(--sub); line-height: 1.5; }
+    .notice-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,77,87,.12);
+      border: 1px solid rgba(255,77,87,.35);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .notice-box.amber {
+      background: rgba(245,166,35,.12);
+      border-color: rgba(245,166,35,.35);
+    }
+    .cboe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cboe-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+    }
+    .cboe-chip .k { font-size: 11px; color: var(--muted); }
+    .cboe-chip .v { font-size: 17px; font-weight: 700; font-family: var(--mono); margin: 2px 0; }
+    .cboe-chip .m { font-size: 10px; color: var(--sub); font-family: var(--mono); }
+    .inv-alert {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,77,87,.16);
+      border: 1px solid rgba(255,77,87,.45);
+      color: #ff99a0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .countdown {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(78,161,255,.12);
+      border: 1px solid rgba(78,161,255,.32);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .ev {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-top: 8px;
+    }
+    .ev.passed { opacity: .55; }
+    .ev-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ev-time { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #d5e2fa; }
+    .ev-stars { font-family: var(--mono); font-size: 12px; }
+    .s5 { color: var(--red); }
+    .s4 { color: var(--amber); }
+    .s3 { color: var(--blue); }
+    .ev-title { font-size: 14px; font-weight: 700; margin: 4px 0; }
+    .ev-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--sub);
+      font-family: var(--mono);
+    }
+    .pill {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255,255,255,.07);
+    }
+    .p-nq { color: var(--blue); }
+    .p-es { color: var(--violet); }
+    .p-gc { color: var(--gold); }
+    .p-mult { background: rgba(245,166,35,.16); color: #ffd07a; }
+    .ev-tip { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .tabs {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(12,16,24,.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab.active { color: var(--gold); background: rgba(250,199,61,.12); }
+    .primary-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #f5b938 0%, #37c8ff 100%);
+      color: #08101c;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .steps { padding-left: 18px; margin: 10px 0 0; color: var(--sub); font-size: 13px; line-height: 1.7; }
+    .code-url {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #0d111a;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #9ec5ff;
+      word-break: break-all;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="apple-touch-icon.png" alt="Macro Radar" />
+        <div>
+          <h1>宏观雷达 · NQ / ES / GC</h1>
+          <small id="metaLine">正在同步实时数据...</small>
+        </div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn">刷新</button>
+    </header>
+
+    <section id="tabToday"></section>
+    <section id="tabUpcoming" class="hidden"></section>
+    <section id="tabWidget" class="hidden">
+      <div class="card">
+        <div class="row-between">
+          <strong>iPhone 锁屏与主屏小组件安装</strong>
+          <span class="badge b-green">0 元 · 永不过期</span>
+        </div>
+        <ol class="steps">
+          <li>打开 App Store 安装免费应用 <strong>Scriptable</strong>。</li>
+          <li>点击下方按钮一键复制完整小组件代码（已预填你的云端数据地址）。</li>
+          <li>打开 <strong>Scriptable</strong> -> 右上角 <strong>+</strong> -> 粘贴并点右下角运行。</li>
+          <li>长按 iPhone 锁屏或主屏 -> 添加 <strong>Scriptable</strong> 小组件 -> 选中该脚本（支持锁屏矩形/圆形/顶部单行与主屏小/中/大号）。</li>
+        </ol>
+        <button class="primary-btn" id="copyScriptBtn">一键复制 Scriptable 锁屏小组件代码</button>
+        <div id="copyStatus" style="margin-top:8px;font-size:12px;color:var(--green);"></div>
+      </div>
+
+      <div class="card">
+        <strong>把本页面变成带图标的桌面 App</strong>
+        <ol class="steps">
+          <li>在 iPhone 的 <strong>Safari</strong> 中打开本页面。</li>
+          <li>点击底部中间的 <strong>分享按钮</strong> -> 选择 <strong>添加到主屏幕</strong>。</li>
+          <li>主屏幕会出现自定义雷达图标，点开即为全屏深色模式宏观雷达。</li>
+        </ol>
+        <div class="code-url" id="snapshotUrlBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="today">今日雷达</button>
+    <button class="tab" data-tab="upcoming">未来与休市</button>
+    <button class="tab" data-tab="widget">锁屏小组件</button>
+  </nav>
+
+  <script>
+    const SNAPSHOT_URL = new URL('snapshot.json', window.location.href).href;
+    const SCRIPTABLE_URL = new URL('macro-radar.js', window.location.href).href;
+    document.getElementById('snapshotUrlBox').textContent = SNAPSHOT_URL;
+
+    let currentTab = 'today';
+    let cachedSnapshot = null;
+
+    function bjtToday() {
+      const now = new Date(Date.now() + 8 * 3600 * 1000);
+      return now.toISOString().slice(0, 10);
+    }
+    function starStr(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+    function starCls(n) { return n >= 5 ? 's5' : n >= 4 ? 's4' : 's3'; }
+    function riskBadgeCls(level) {
+      if (level === 'extreme' || level === 'holiday_closed') return 'b-red';
+      if (level === 'high' || level === 'holiday_thin') return 'b-amber';
+      if (level === 'elevated') return 'b-blue';
+      return 'b-green';
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function fmtCountdown(ms) {
+      const mins = Math.max(0, Math.round((ms - Date.now()) / 60000));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h} 小时 ${m} 分钟` : `${m} 分钟`;
+    }
+
+    function renderEventCard(ev) {
+      const passed = ev.utcMs < Date.now();
+      const mult = ev.volatilityMult
+        ? `<span class="pill p-mult">实测 ${ev.volatilityMult.avg.toFixed(1)}× (NQ ${ev.volatilityMult.nq.toFixed(1)}× / ES ${ev.volatilityMult.es.toFixed(1)}× / GC ${ev.volatilityMult.gc.toFixed(1)}×)</span>`
+        : '';
+      const fp = (ev.forecast || ev.previous)
+        ? `<span>预期 ${esc(ev.forecast || '—')} · 前值 ${esc(ev.previous || '—')}</span>`
+        : '';
+      const tags = (ev.instruments || []).map(t => `<span class="pill p-${t.toLowerCase()}">${t}</span>`).join('');
+      return `
+        <div class="ev ${passed ? 'passed' : ''}">
+          <div class="ev-top">
+            <span class="ev-time">${esc(ev.timeBjt)} BJT</span>
+            <span class="ev-stars ${starCls(ev.stars)}">${starStr(ev.stars)}</span>
+          </div>
+          <div class="ev-title">${esc(ev.titleZh)}</div>
+          <div class="ev-meta">${tags}${mult}${fp}</div>
+          ${ev.traderTipZh ? `<div class="ev-tip">${esc(ev.traderTipZh)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderCboe(vol) {
+      if (!vol) return '';
+      const chip = (label, r) => !r ? '' : `
+        <div class="cboe-chip">
+          <div class="k">${label}</div>
+          <div class="v">${r.close.toFixed(2)}</div>
+          <div class="m">${r.changePct !== null ? (r.changePct > 0 ? '+' : '') + r.changePct.toFixed(1) + '%' : '—'}${r.percentile1y !== null ? ' · ' + r.percentile1y + '%分位' : ''}</div>
+        </div>`;
+      const inv = vol.isTermStructureInverted && vol.vix9d && vol.vix
+        ? `<div class="inv-alert">期限结构倒挂：VIX9D ${vol.vix9d.close.toFixed(2)} &gt; VIX ${vol.vix.close.toFixed(2)}（+${vol.inversionSpread?.toFixed(2) ?? ''}），期权市场押注近期极端波动</div>`
+        : '';
+      return `
+        <div class="card">
+          <div class="row-between">
+            <strong>CBOE 市场恐慌温度计</strong>
+            <small style="color:var(--muted);font-family:var(--mono)">${esc(vol.asOfDate)}</small>
+          </div>
+          <div class="cboe-grid">
+            ${chip('纳指 VXN', vol.vxn)}
+            ${chip('标普 VIX', vol.vix)}
+            ${chip('黄金 GVZ', vol.gvz)}
+          </div>
+          ${inv}
+        </div>
+      `;
+    }
+
+    function render(snap) {
+      document.getElementById('metaLine').textContent = `更新于 ${snap.generatedAtBjt} BJT`;
+      const todayKey = bjtToday();
+      const day = snap.days.find(d => d.dateBjt === todayKey) || snap.days[0];
+      const upcomingCluster = snap.days
+        .flatMap(d => d.clusters)
+        .find(c => c.utcMs > Date.now());
+
+      let todayHtml = '';
+      if (upcomingCluster) {
+        todayHtml += `<div class="countdown">下个催化：<strong>${esc(upcomingCluster.dateBjt === todayKey ? upcomingCluster.timeBjt : upcomingCluster.dateBjt.slice(5) + ' ' + upcomingCluster.timeBjt)} ${esc(upcomingCluster.compactTitleZh)}</strong>（${upcomingCluster.maxStars}★）· 还有 <strong>${fmtCountdown(upcomingCluster.utcMs)}</strong></div>`;
+      }
+      if (day) {
+        const noticesHtml = (day.notices || []).map(n => `
+          <div class="notice-box ${n.kind === 'full_close' ? '' : 'amber'}">
+            <strong>${esc(n.shortBadgeZh)} · ${esc(n.titleZh)}</strong><br/>
+            NQ/ES：${esc(n.nqEsScheduleZh)}<br/>
+            GC：${esc(n.gcScheduleZh)}
+          </div>`).join('');
+        todayHtml += `
+          <div class="card">
+            <div class="row-between">
+              <strong>${esc(day.dateBjt)} ${esc(day.weekdayZh)}</strong>
+              <span class="badge ${riskBadgeCls(day.riskLevel)}">${esc(day.riskBadgeZh)}</span>
+            </div>
+            <div class="session-text">${esc(day.sessionStatusZh)}</div>
+            ${noticesHtml}
+          </div>`;
+      }
+      todayHtml += renderCboe(snap.marketVolatility);
+      todayHtml += `<div class="card"><div class="row-between"><strong>今日重点消息面（北京时间 UTC+8）</strong><small style="color:var(--muted)">3★ 及以上</small></div>`;
+      if (!day || !day.events.length) {
+        todayHtml += `<div class="session-text">今日无 3★ 及以上高危宏观数据，专注盘面结构与风控。</div>`;
+      } else {
+        todayHtml += day.events.map(renderEventCard).join('');
+      }
+      todayHtml += `</div>`;
+      document.getElementById('tabToday').innerHTML = todayHtml;
+
+      let upHtml = `<div class="card"><strong>未来 30 天停盘、提前休市、四巫日与夏冬令时</strong>`;
+      if (!snap.upcomingNotices.length) {
+        upHtml += `<div class="session-text">未来 30 天无特殊休市或流动性节点。</div>`;
+      } else {
+        upHtml += snap.upcomingNotices.map(n => `
+          <div class="ev">
+            <div class="ev-top">
+              <span class="ev-time">${esc(n.dateBjt)}</span>
+              <span class="badge ${n.kind === 'full_close' ? 'b-red' : 'b-amber'}">${esc(n.shortBadgeZh)}</span>
+            </div>
+            <div class="ev-title">${esc(n.titleZh)}</div>
+            <div class="ev-tip">NQ/ES：${esc(n.nqEsScheduleZh)}<br/>GC：${esc(n.gcScheduleZh)}</div>
+          </div>`).join('');
+      }
+      upHtml += `</div>`;
+      upHtml += snap.days.filter(d => d.events.length > 0).map(d => `
+        <div class="card">
+          <div class="row-between">
+            <strong>${esc(d.dateBjt)} ${esc(d.weekdayZh)}</strong>
+            <span class="badge ${riskBadgeCls(d.riskLevel)}">${esc(d.riskBadgeZh)}</span>
+          </div>
+          ${d.events.map(renderEventCard).join('')}
+        </div>`).join('');
+      document.getElementById('tabUpcoming').innerHTML = upHtml;
+    }
+
+    async function loadData() {
+      const btn = document.getElementById('refreshBtn');
+      btn.textContent = '同步中...';
+      try {
+        const res = await fetch(`${SNAPSHOT_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        cachedSnapshot = await res.json();
+        render(cachedSnapshot);
+      } catch (err) {
+        document.getElementById('metaLine').textContent = `拉取失败: ${err.message}`;
+      } finally {
+        btn.textContent = '刷新';
+      }
+    }
+
+    document.getElementById('refreshBtn').onclick = loadData;
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('tabToday').classList.toggle('hidden', currentTab !== 'today');
+        document.getElementById('tabUpcoming').classList.toggle('hidden', currentTab !== 'upcoming');
+        document.getElementById('tabWidget').classList.toggle('hidden', currentTab !== 'widget');
+      };
+    });
+
+    document.getElementById('copyScriptBtn').onclick = async () => {
+      const status = document.getElementById('copyStatus');
+      status.textContent = '正在获取小组件代码...';
+      try {
+        const res = await fetch(`${SCRIPTABLE_URL}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const code = await res.text();
+        await navigator.clipboard.writeText(code);
+        status.textContent = '已复制完整 Scriptable 小组件代码，直接切到 Scriptable 粘贴运行即可。';
+      } catch (err) {
+        status.textContent = `复制受限，请直接打开脚本链接手动复制：${SCRIPTABLE_URL}`;
+      }
+    };
+
+    loadData();
+  </script>
+</body>
+</html>

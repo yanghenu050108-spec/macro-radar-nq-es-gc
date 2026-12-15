@@ -1,0 +1,15 @@
+{
+  "name": "宏观雷达 · NQ/ES/GC",
+  "short_name": "宏观雷达",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}
