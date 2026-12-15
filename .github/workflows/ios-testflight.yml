@@ -1,0 +1,285 @@
+name: iOS Build & TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: "Upload signed IPA to TestFlight (requires Apple signing + ASC API Key secrets)"
+        required: false
+        default: false
+        type: boolean
+      app_bundle_id:
+        description: "Override iOS App Bundle ID (defaults to com.macroradar.nqesgc)"
+        required: false
+        default: "com.macroradar.nqesgc"
+        type: string
+  push:
+    tags:
+      - "ios-v*"
+
+concurrency:
+  group: ios-testflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-check:
+    name: Unsigned iOS Simulator Build Check
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print Xcode toolchain version
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate MacroRadar.xcodeproj
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build MacroRadarApp and WidgetExtension (iOS Simulator, unsigned)
+        run: |
+          xcodebuild \
+            -project ios/MacroRadar.xcodeproj \
+            -scheme MacroRadarApp \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+  upload-testflight:
+    name: Archive & Upload to TestFlight
+    needs: build-check
+    runs-on: macos-15
+    if: startsWith(github.ref, 'refs/tags/ios-v') || inputs.upload_testflight == true
+    steps:
+      - name: Check signing and App Store Connect secrets
+        id: check_secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+          DIST_CERT_B64: ${{ secrets.IOS_DIST_CERT_BASE64 }}
+          DIST_CERT_PWD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          APP_PROFILE_B64: ${{ secrets.IOS_APP_PROVISIONING_PROFILE_BASE64 }}
+          WIDGET_PROFILE_B64: ${{ secrets.IOS_WIDGET_PROVISIONING_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=()
+          [ -z "$ASC_KEY_ID" ] && missing+=("APP_STORE_CONNECT_API_KEY_ID")
+          [ -z "$ASC_ISSUER_ID" ] && missing+=("APP_STORE_CONNECT_ISSUER_ID")
+          [ -z "$ASC_PRIVATE_KEY" ] && missing+=("APP_STORE_CONNECT_API_PRIVATE_KEY")
+          [ -z "$DIST_CERT_B64" ] && missing+=("IOS_DIST_CERT_BASE64")
+          [ -z "$DIST_CERT_PWD" ] && missing+=("IOS_DIST_CERT_PASSWORD")
+          [ -z "$APP_PROFILE_B64" ] && missing+=("IOS_APP_PROVISIONING_PROFILE_BASE64")
+          [ -z "$WIDGET_PROFILE_B64" ] && missing+=("IOS_WIDGET_PROVISIONING_PROFILE_BASE64")
+          [ -z "$TEAM_ID" ] && missing+=("APPLE_TEAM_ID")
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### TestFlight Upload Skipped (Signing Secrets Not Configured)"
+              echo ""
+              echo "The unsigned \`build-check\` job succeeded. To enable signed TestFlight uploads, configure these repository secrets:"
+              for key in "${missing[@]}"; do
+                echo "- \`$key\`"
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: brew install xcodegen
+
+      - name: Import Apple Distribution certificate and provisioning profiles
+        if: steps.check_secrets.outputs.ready == 'true'
+        id: signing
+        env:
+          DIST_CERT_B64: ${{ secrets.IOS_DIST_CERT_BASE64 }}
+          DIST_CERT_PWD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          APP_PROFILE_B64: ${{ secrets.IOS_APP_PROVISIONING_PROFILE_BASE64 }}
+          WIDGET_PROFILE_B64: ${{ secrets.IOS_WIDGET_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/macroradar-build.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          CERT_PATH="$RUNNER_TEMP/dist-cert.p12"
+          APP_PROFILE_TMP="$RUNNER_TEMP/app.mobileprovision"
+          WIDGET_PROFILE_TMP="$RUNNER_TEMP/widget.mobileprovision"
+          PROFILES_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+
+          mkdir -p "$PROFILES_DIR"
+          echo "$DIST_CERT_B64" | base64 --decode > "$CERT_PATH"
+          echo "$APP_PROFILE_B64" | base64 --decode > "$APP_PROFILE_TMP"
+          echo "$WIDGET_PROFILE_B64" | base64 --decode > "$WIDGET_PROFILE_TMP"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$DIST_CERT_PWD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+          security cms -D -i "$APP_PROFILE_TMP" > "$RUNNER_TEMP/app-profile.plist"
+          security cms -D -i "$WIDGET_PROFILE_TMP" > "$RUNNER_TEMP/widget-profile.plist"
+
+          APP_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/app-profile.plist")"
+          APP_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/app-profile.plist")"
+          WIDGET_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/widget-profile.plist")"
+          WIDGET_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/widget-profile.plist")"
+
+          cp "$APP_PROFILE_TMP" "$PROFILES_DIR/$APP_UUID.mobileprovision"
+          cp "$WIDGET_PROFILE_TMP" "$PROFILES_DIR/$WIDGET_UUID.mobileprovision"
+
+          echo "app_profile_name=$APP_NAME" >> "$GITHUB_OUTPUT"
+          echo "widget_profile_name=$WIDGET_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Configure manual signing and generate Xcode project
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          RESOLVED_BUNDLE_ID: ${{ secrets.APP_BUNDLE_ID || inputs.app_bundle_id || 'com.macroradar.nqesgc' }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PROFILE_NAME: ${{ steps.signing.outputs.app_profile_name }}
+          WIDGET_PROFILE_NAME: ${{ steps.signing.outputs.widget_profile_name }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+
+          path = "ios/project.yml"
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+
+          bundle_id = os.environ["RESOLVED_BUNDLE_ID"].strip() or "com.macroradar.nqesgc"
+          team_id = os.environ["APPLE_TEAM_ID"].strip()
+          build_number = os.environ["BUILD_NUMBER"].strip()
+          app_profile = os.environ["APP_PROFILE_NAME"].strip()
+          widget_profile = os.environ["WIDGET_PROFILE_NAME"].strip()
+
+          marketing_version = "1.0.0"
+          if os.environ.get("REF_TYPE") == "tag":
+              m = re.match(r"^ios-v(\d+\.\d+\.\d+)", os.environ.get("REF_NAME", ""))
+              if m:
+                  marketing_version = m.group(1)
+
+          text = re.sub(r'APP_BUNDLE_ID: ".*"', f'APP_BUNDLE_ID: "{bundle_id}"', text)
+          text = re.sub(r'MARKETING_VERSION: ".*"', f'MARKETING_VERSION: "{marketing_version}"', text)
+          text = re.sub(r'CURRENT_PROJECT_VERSION: ".*"', f'CURRENT_PROJECT_VERSION: "{build_number}"', text)
+          text = re.sub(r'DEVELOPMENT_TEAM: ".*"', f'DEVELOPMENT_TEAM: "{team_id}"', text)
+          text = re.sub(r'CODE_SIGN_STYLE: Automatic', 'CODE_SIGN_STYLE: Manual\n    CODE_SIGN_IDENTITY: "Apple Distribution"', text)
+
+          text = text.replace(
+              '        PRODUCT_NAME: MacroRadar\n',
+              f'        PRODUCT_NAME: MacroRadar\n        PROVISIONING_PROFILE_SPECIFIER: "{app_profile}"\n',
+              1,
+          )
+          text = text.replace(
+              '        PRODUCT_NAME: MacroRadarWidgetExtension\n',
+              f'        PRODUCT_NAME: MacroRadarWidgetExtension\n        PROVISIONING_PROFILE_SPECIFIER: "{widget_profile}"\n',
+              1,
+          )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+          PY
+          cd ios
+          xcodegen generate
+
+      - name: Archive and export signed IPA
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          RESOLVED_BUNDLE_ID: ${{ secrets.APP_BUNDLE_ID || inputs.app_bundle_id || 'com.macroradar.nqesgc' }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PROFILE_NAME: ${{ steps.signing.outputs.app_profile_name }}
+          WIDGET_PROFILE_NAME: ${{ steps.signing.outputs.widget_profile_name }}
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project ios/MacroRadar.xcodeproj \
+            -scheme MacroRadarApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/MacroRadar.xcarchive"
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>stripSwiftSymbols</key>
+            <true/>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${RESOLVED_BUNDLE_ID}</key>
+              <string>${APP_PROFILE_NAME}</string>
+              <key>${RESOLVED_BUNDLE_ID}.widget</key>
+              <string>${WIDGET_PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/MacroRadar.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+
+      - name: Upload IPA to TestFlight via App Store Connect API
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$KEY_DIR"
+          KEY_PATH="$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
+          if printf '%s' "$ASC_PRIVATE_KEY" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_PRIVATE_KEY" > "$KEY_PATH"
+          else
+            printf '%s' "$ASC_PRIVATE_KEY" | base64 --decode > "$KEY_PATH"
+          fi
+          chmod 600 "$KEY_PATH"
+
+          IPA_PATH="$(find "$RUNNER_TEMP/export" -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA_PATH" ]; then
+            echo "No exported .ipa found in $RUNNER_TEMP/export" >&2
+            exit 1
+          fi
+
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA_PATH" \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Clean up signing artifacts
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/macroradar-build.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/dist-cert.p12" "$RUNNER_TEMP/app.mobileprovision" "$RUNNER_TEMP/widget.mobileprovision"
+          rm -rf "$HOME/.appstoreconnect/private_keys"

@@ -1,0 +1,84 @@
+name: MacroRadar
+options:
+  bundleIdPrefix: com.macroradar
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    APP_BUNDLE_ID: "com.macroradar.nqesgc"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  MacroRadarApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MacroRadarApp
+        excludes:
+          - "Info.plist"
+          - "MacroRadarApp.entitlements"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID)"
+        PRODUCT_NAME: MacroRadar
+        INFOPLIST_FILE: MacroRadarApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: MacroRadarApp/MacroRadarApp.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+    dependencies:
+      - target: MacroRadarWidgetExtension
+        embed: true
+
+  MacroRadarWidgetExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MacroRadarWidget
+        excludes:
+          - "Info.plist"
+          - "MacroRadarWidget.entitlements"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID).widget"
+        PRODUCT_NAME: MacroRadarWidgetExtension
+        INFOPLIST_FILE: MacroRadarWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: MacroRadarWidget/MacroRadarWidget.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../../Frameworks"
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+
+schemes:
+  MacroRadarApp:
+    build:
+      targets:
+        MacroRadarApp: all
+        MacroRadarWidgetExtension: all
+    run:
+      config: Debug
+    archive:
+      config: Release
