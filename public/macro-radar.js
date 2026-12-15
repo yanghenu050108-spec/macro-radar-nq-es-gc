@@ -14,6 +14,7 @@
 // 3. Add a Scriptable Lock Screen or Home Screen widget and pick this script.
 
 const DEFAULT_SNAPSHOT_URL = "https://yanghenu050108-spec.github.io/macro-radar-nq-es-gc/snapshot.json";
+const WEB_DASHBOARD_URL = "https://yanghenu050108-spec.github.io/macro-radar-nq-es-gc/";
 const DEFAULT_MIN_STARS = 3;
 const REQUEST_TIMEOUT_SECONDS = 10;
 const REFRESH_INTERVAL_MINUTES = 30;
@@ -765,153 +766,522 @@ function addEventRow(parent, ev, nowMs, showInstruments) {
   }
 }
 
-function renderSystemSmall(widget, day, now, minStars, mode) {
+function shortenWidgetTitle(title) {
+  return String(title || "")
+    .replace(/（[^）]*）/g, "")
+    .replace(/英国央行利率决议/g, "英央行决议")
+    .replace(/欧洲央行利率决议/g, "欧央行决议")
+    .replace(/日本央行利率决议/g, "日央行决议")
+    .replace(/美联储利率决议/g, "美联储决议")
+    .replace(/美联储货币政策会议纪要/g, "美联储纪要")
+    .replace(/欧洲央行新闻发布会/g, "欧央行发布")
+    .replace(/日本央行新闻发布会/g, "日央行发布")
+    .replace(/英国央行新闻发布会/g, "英央行发布")
+    .replace(/美国非农就业人口/g, "美国非农")
+    .replace(/美国核心PCE物价指数/g, "美核心PCE")
+    .replace(/美国PCE物价指数/g, "美国PCE")
+    .replace(/美国零售\/核心零售/g, "美零售/核心")
+    .replace(/美国核心零售销售月率/g, "美核心零售")
+    .replace(/美国零售销售控制组月率/g, "美零售控制组")
+    .replace(/美国零售销售/g, "美零售销售")
+    .replace(/美国标普全球制造业\/服务业PMI初值/g, "标普PMI初值")
+    .replace(/美国标普全球制造业PMI初值/g, "标普制造PMI")
+    .replace(/美国标普全球服务业PMI初值/g, "标普服务PMI")
+    .replace(/美国标普全球PMI初值/g, "标普PMI初值")
+    .replace(/美国ISM制造业PMI/g, "ISM制造PMI")
+    .replace(/美国ISM非制造业PMI/g, "ISM服务PMI")
+    .replace(/美国PPI\/核心PPI/g, "美PPI/核心")
+    .replace(/美国CPI\/核心CPI/g, "美CPI/核心")
+    .replace(/圣诞节前夕/g, "平安夜")
+    .replace(/欧美圣诞—元旦跨年封盘周/g, "跨年封盘周")
+    .replace(/美股四巫日/g, "美股四巫日")
+    .replace(/\s*等\d+项/g, "")
+    .replace(/美国/g, "美")
+    .trim();
+}
+
+function getClusterCompactMetric(day, cluster) {
+  if (!day || !Array.isArray(day.events) || !cluster || !Array.isArray(cluster.eventIds)) {
+    return "";
+  }
+  const byId = new Map(day.events.map((e) => [e.id, e]));
+  const parts = [];
+  for (const id of cluster.eventIds) {
+    const ev = byId.get(id);
+    if (!ev) continue;
+    const m = formatCompactMetric(ev);
+    if (m && !parts.includes(m)) {
+      parts.push(m);
+    }
+    if (parts.length >= 2) break;
+  }
+  return parts.join(" · ");
+}
+
+function buildUpcomingWeekItems(snapshot, todayDateBjt, nowMs, minStars, limit) {
+  if (!snapshot || !Array.isArray(snapshot.days)) return [];
+  const items = [];
+  const seenMultiDay = new Set();
+
+  for (const d of snapshot.days) {
+    if (!d || d.dateBjt <= todayDateBjt) continue;
+    if (Array.isArray(d.notices)) {
+      for (const n of d.notices) {
+        if (n.kind === "xmas_newyear_thin" || n.kind === "china_holiday_gc_thin") {
+          if (seenMultiDay.has(n.kind)) continue;
+          seenMultiDay.add(n.kind);
+        }
+        items.push({
+          itemType: "notice",
+          dateBjt: d.dateBjt,
+          sortKey: `${d.dateBjt}|00:00|0`,
+          priority: n.kind === "full_close" ? 100 : n.kind === "early_close" ? 90 : n.kind === "quadruple_witching" || n.kind === "dst_shift" ? 80 : 50,
+          stars: n.stars,
+          kind: n.kind,
+          badge: n.kind === "full_close" ? "停盘"
+            : n.kind === "early_close" ? "早收"
+            : n.kind === "quadruple_witching" ? "四巫"
+            : n.kind === "dst_shift" ? "调时"
+            : n.kind === "xmas_newyear_thin" ? "封盘"
+            : n.kind === "eu_holiday_thin" ? "欧休"
+            : n.kind === "bond_close_thin" ? "债休"
+            : "提示",
+          title: shortenWidgetTitle(n.titleZh),
+          timeBjt: ""
+        });
+      }
+    }
+    if (Array.isArray(d.clusters)) {
+      for (const c of d.clusters) {
+        if (c.maxStars < minStars || c.utcMs <= nowMs) continue;
+        items.push({
+          itemType: "cluster",
+          dateBjt: d.dateBjt,
+          sortKey: `${d.dateBjt}|${c.timeBjt}|1`,
+          priority: c.maxStars * 15,
+          stars: c.maxStars,
+          multAvg: getClusterMultiplierAvg(c),
+          timeBjt: c.timeBjt,
+          title: shortenWidgetTitle(c.compactTitleZh)
+        });
+      }
+    }
+  }
+
+  // Also ensure the nearest upcoming holiday/early-close within 30 days is included if not already in the top window
+  const majorHoliday = (Array.isArray(snapshot.upcomingNotices) ? snapshot.upcomingNotices : []).find(
+    (n) => n.dateBjt > todayDateBjt && (n.kind === "full_close" || n.kind === "early_close")
+  );
+
+  items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+
+  if (items.length <= limit) {
+    if (majorHoliday && !items.some((x) => x.itemType === "notice" && x.dateBjt === majorHoliday.dateBjt)) {
+      items.push({
+        itemType: "notice",
+        dateBjt: majorHoliday.dateBjt,
+        sortKey: `${majorHoliday.dateBjt}|00:00|0`,
+        priority: 95,
+        stars: majorHoliday.stars,
+        kind: majorHoliday.kind,
+        badge: majorHoliday.kind === "full_close" ? "停盘" : "早收",
+        title: shortenWidgetTitle(majorHoliday.titleZh),
+        timeBjt: ""
+      });
+    }
+    return items.slice(0, limit);
+  }
+
+  const selected = [];
+  const ranked = [...items].sort((a, b) => {
+    const score = (x) => {
+      if (x.itemType === "notice") {
+        if (x.kind === "full_close") return 96;
+        if (x.kind === "early_close") return 94;
+        if (x.kind === "quadruple_witching" || x.kind === "dst_shift") return 88;
+        return 60;
+      }
+      if (x.stars >= 5) return 98;
+      if (x.stars === 4) return 80;
+      return 65;
+    };
+    const diff = score(b) - score(a);
+    return diff !== 0 ? diff : a.sortKey.localeCompare(b.sortKey);
+  });
+
+  const hasHolidayInTop = ranked.slice(0, limit).some(
+    (x) => x.itemType === "notice" && (x.kind === "full_close" || x.kind === "early_close")
+  );
+  const reserveHoliday = Boolean(majorHoliday) && !hasHolidayInTop;
+  const takeCount = reserveHoliday ? Math.max(1, limit - 1) : limit;
+  selected.push(...ranked.slice(0, takeCount));
+
+  if (reserveHoliday && majorHoliday) {
+    selected.push({
+      itemType: "notice",
+      dateBjt: majorHoliday.dateBjt,
+      sortKey: `${majorHoliday.dateBjt}|00:00|0`,
+      priority: 95,
+      stars: majorHoliday.stars,
+      kind: majorHoliday.kind,
+      badge: majorHoliday.kind === "full_close" ? "停盘" : "早收",
+      title: shortenWidgetTitle(majorHoliday.titleZh),
+      timeBjt: ""
+    });
+  }
+
+  selected.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  return selected.slice(0, limit);
+}
+
+function addHairlineH(parent) {
+  const line = parent.addStack();
+  line.backgroundColor = rgb("#263147", 0.9);
+  line.size = new Size(0, 1);
+  const sp = line.addSpacer();
+  return sp;
+}
+
+function addCompactWeekRow(parent, item, showTime) {
+  const row = parent.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  row.spacing = 4;
+
+  const dText = row.addText(shortDateLabel(item.dateBjt));
+  dText.font = Font.boldMonospacedSystemFont(9);
+  dText.textColor = PALETTE.textSecondary;
+  dText.lineLimit = 1;
+
+  if (item.itemType === "notice") {
+    const nHex = hexForNoticeKind(item.kind);
+    addPill(row, item.badge, rgb(nHex), rgb(nHex, 0.22), 8);
+    const t = row.addText(item.title);
+    t.font = Font.semiboldSystemFont(9.5);
+    t.textColor = rgb(nHex);
+    t.lineLimit = 1;
+    t.minimumScaleFactor = 0.85;
+  } else {
+    if (showTime && item.timeBjt) {
+      const tm = row.addText(item.timeBjt);
+      tm.font = Font.mediumMonospacedSystemFont(8.5);
+      tm.textColor = PALETTE.textMuted;
+      tm.lineLimit = 1;
+    }
+    const sHex = hexForStars(item.stars);
+    const sText = row.addText(starsNumeric(item.stars));
+    sText.font = Font.boldSystemFont(8.5);
+    sText.textColor = rgb(sHex);
+    sText.lineLimit = 1;
+
+    const t = row.addText(item.title);
+    t.font = Font.semiboldSystemFont(9.5);
+    t.textColor = PALETTE.textPrimary;
+    t.lineLimit = 1;
+    t.minimumScaleFactor = 0.85;
+
+    if (item.multAvg && item.multAvg >= 1.2) {
+      const mText = row.addText(formatMultiplier(item.multAvg));
+      mText.font = Font.boldMonospacedSystemFont(8);
+      mText.textColor = rgb(hexForMultiplier(item.multAvg));
+      mText.lineLimit = 1;
+    }
+  }
+  row.addSpacer();
+}
+
+function renderSystemSmall(widget, snapshot, day, now, minStars, mode) {
   applyDarkOledBackground(widget);
-  widget.setPadding(12, 12, 12, 12);
+  widget.setPadding(10, 10, 10, 10);
 
   const riskHex = hexForRiskLevel(day ? day.riskLevel : "calm");
   const notice = getPrimaryNotice(day);
   const clusters = getPrioritizedClusters(day, now.getTime(), minStars, 2);
+  const weekItems = buildUpcomingWeekItems(snapshot, day ? day.dateBjt : toBjtParts(now).dateBjt, now.getTime(), minStars, 2);
+  const vol = snapshot ? snapshot.marketVolatility : null;
 
   const header = widget.addStack();
   header.layoutHorizontally();
   header.centerAlignContent();
-  const dateText = header.addText(day ? `${shortDateLabel(day.dateBjt)} ${day.weekdayZh}` : "今日雷达");
-  dateText.font = Font.boldMonospacedSystemFont(11);
-  dateText.textColor = PALETTE.textSecondary;
+  header.spacing = 4;
+  const dateText = header.addText(day ? `${shortDateLabel(day.dateBjt)}${day.weekdayZh.replace("周", "")}` : "今日");
+  dateText.font = Font.boldMonospacedSystemFont(10.5);
+  dateText.textColor = PALETTE.textPrimary;
+  dateText.lineLimit = 1;
   header.addSpacer();
-  addPill(header, getHeaderTag(day), rgb(riskHex), rgb(riskHex, 0.22), 10);
+  if (vol && vol.isTermStructureInverted) {
+    addPill(header, "倒挂", PALETTE.textPrimary, PALETTE.dangerRed, 7.5);
+  }
+  addPill(header, getHeaderTag(day), rgb(riskHex), rgb(riskHex, 0.24), 8.5);
 
-  widget.addSpacer(5);
+  widget.addSpacer(4);
 
   if (notice) {
     const nHex = hexForNoticeKind(notice.kind);
     const nBox = widget.addStack();
     nBox.backgroundColor = rgb(nHex, 0.16);
-    nBox.cornerRadius = 5;
-    nBox.setPadding(3, 6, 3, 6);
+    nBox.cornerRadius = 4;
+    nBox.setPadding(2, 5, 2, 5);
     const nText = nBox.addText(`⚠ ${notice.shortBadgeZh}`);
-    nText.font = Font.boldSystemFont(10);
+    nText.font = Font.boldSystemFont(8.5);
     nText.textColor = rgb(nHex);
     nText.lineLimit = 1;
+    widget.addSpacer(3);
+  }
+
+  const maxToday = notice ? 1 : 2;
+  if (clusters.length === 0) {
+    const empty = widget.addText("今日无 ≥" + minStars + "★ 数据");
+    empty.font = Font.semiboldSystemFont(10);
+    empty.textColor = PALETTE.textSecondary;
+    empty.lineLimit = 1;
   } else {
-    const status = widget.addText(day ? day.sessionStatusZh : "CME 常规交易");
-    status.font = Font.mediumSystemFont(10);
-    status.textColor = PALETTE.textMuted;
-    status.lineLimit = 1;
+    for (const cluster of clusters.slice(0, maxToday)) {
+      const passed = cluster.utcMs <= now.getTime();
+      const row = widget.addStack();
+      row.layoutHorizontally();
+      row.centerAlignContent();
+      row.spacing = 3;
+      const t = row.addText(cluster.timeBjt);
+      t.font = Font.boldMonospacedSystemFont(9.5);
+      t.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
+      const s = row.addText(starsNumeric(cluster.maxStars));
+      s.font = Font.boldSystemFont(8.5);
+      s.textColor = colorForStars(cluster.maxStars);
+      s.textOpacity = passed ? 0.5 : 1;
+      const ttl = row.addText(shortenWidgetTitle(cluster.compactTitleZh));
+      ttl.font = Font.semiboldSystemFont(9.5);
+      ttl.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
+      ttl.lineLimit = 1;
+      ttl.minimumScaleFactor = 0.82;
+      widget.addSpacer(2);
+    }
+  }
+
+  widget.addSpacer(4);
+  addHairlineH(widget);
+  widget.addSpacer(4);
+
+  const wLabel = widget.addText("未来一周");
+  wLabel.font = Font.boldSystemFont(8);
+  wLabel.textColor = PALETTE.warningAmber;
+  widget.addSpacer(2);
+
+  if (weekItems.length === 0) {
+    const noW = widget.addText("近期日程清淡");
+    noW.font = Font.regularSystemFont(9);
+    noW.textColor = PALETTE.textMuted;
+  } else {
+    for (const item of weekItems.slice(0, 2)) {
+      addCompactWeekRow(widget, item, false);
+      widget.addSpacer(2);
+    }
   }
 
   widget.addSpacer();
 
-  if (clusters.length === 0) {
-    const empty = widget.addText("无高危宏观数据");
-    empty.font = Font.boldSystemFont(12);
-    empty.textColor = PALETTE.textPrimary;
-    const sub = widget.addText("保持节奏 · 留意流动性");
-    sub.font = Font.regularSystemFont(10);
-    sub.textColor = PALETTE.textMuted;
-  } else {
-    for (const cluster of clusters.slice(0, 2)) {
-      const passed = cluster.utcMs <= now.getTime();
-      const sColor = colorForStars(cluster.maxStars);
-
-      const line1 = widget.addStack();
-      line1.layoutHorizontally();
-      line1.spacing = 4;
-      const t = line1.addText(cluster.timeBjt);
-      t.font = Font.boldMonospacedSystemFont(11);
-      t.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
-      const s = line1.addText(starsFilled(cluster.maxStars));
-      s.font = Font.boldSystemFont(9);
-      s.textColor = sColor;
-      s.textOpacity = passed ? 0.5 : 1;
-
-      const multAvg = getClusterMultiplierAvg(cluster);
-      if (multAvg !== null) {
-        const mHex = hexForMultiplier(multAvg);
-        const mText = line1.addText(formatMultiplier(multAvg));
-        mText.font = Font.boldMonospacedSystemFont(9);
-        mText.textColor = rgb(mHex);
-        mText.textOpacity = passed ? 0.5 : 1;
-      }
-
-      const title = widget.addText(cluster.compactTitleZh);
-      title.font = Font.semiboldSystemFont(11);
-      title.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
-      title.lineLimit = 1;
-      widget.addSpacer(4);
-    }
+  const foot = widget.addStack();
+  foot.layoutHorizontally();
+  foot.centerAlignContent();
+  if (vol && vol.vix) {
+    const vTxt = foot.addText(`VIX ${vol.vix.close.toFixed(1)}${vol.vxn ? " · VXN " + vol.vxn.close.toFixed(1) : ""}`);
+    vTxt.font = Font.mediumMonospacedSystemFont(8);
+    vTxt.textColor = PALETTE.textMuted;
+    vTxt.lineLimit = 1;
+  } else if (mode !== "live") {
+    const mTxt = foot.addText(mode === "cache" ? "离线缓存" : "示例");
+    mTxt.font = Font.regularSystemFont(8);
+    mTxt.textColor = PALETTE.textMuted;
   }
-
-  if (mode !== "live") {
-    const modeTag = widget.addText(mode === "cache" ? "离线缓存" : "示例模式");
-    modeTag.font = Font.regularSystemFont(8);
-    modeTag.textColor = PALETTE.textMuted;
-  }
+  foot.addSpacer();
 }
 
-function renderSystemMedium(widget, day, now, minStars, mode) {
+function renderSystemMedium(widget, snapshot, day, now, minStars, mode) {
   applyDarkOledBackground(widget);
-  widget.setPadding(12, 14, 12, 14);
+  widget.setPadding(10, 12, 10, 12);
 
   const riskHex = hexForRiskLevel(day ? day.riskLevel : "calm");
   const notice = getPrimaryNotice(day);
-  const events = getPrioritizedEvents(day, now.getTime(), minStars, notice ? 2 : 3);
+  const todayClusters = getPrioritizedClusters(day, now.getTime(), minStars, notice ? 2 : 3);
+  const weekItems = buildUpcomingWeekItems(snapshot, day ? day.dateBjt : toBjtParts(now).dateBjt, now.getTime(), minStars, 5);
+  const vol = snapshot ? snapshot.marketVolatility : null;
 
+  // Top Header Bar: Date + Risk Badge + Live CBOE Volatility Strip
   const header = widget.addStack();
   header.layoutHorizontally();
   header.centerAlignContent();
-  header.spacing = 6;
+  header.spacing = 5;
 
-  const brand = header.addText("MACRO RADAR");
-  brand.font = Font.boldMonospacedSystemFont(10);
-  brand.textColor = PALETTE.warningAmber;
+  const dLabel = header.addText(day ? `${shortDateLabel(day.dateBjt)} ${day.weekdayZh}` : "今日雷达");
+  dLabel.font = Font.boldMonospacedSystemFont(11);
+  dLabel.textColor = PALETTE.textPrimary;
+  dLabel.lineLimit = 1;
 
-  if (day) {
-    const dLabel = header.addText(`${shortDateLabel(day.dateBjt)} ${day.weekdayZh}`);
-    dLabel.font = Font.boldMonospacedSystemFont(11);
-    dLabel.textColor = PALETTE.textPrimary;
-  }
-
-  if (mode !== "live") {
-    const badge = header.addText(mode === "cache" ? "缓存" : "示例");
-    badge.font = Font.mediumSystemFont(9);
-    badge.textColor = PALETTE.textMuted;
-  }
+  addPill(header, day ? day.riskBadgeZh : "平静", rgb(riskHex), rgb(riskHex, 0.24), 8.5);
 
   header.addSpacer();
-  addPill(header, day ? day.riskBadgeZh : "平静", rgb(riskHex), rgb(riskHex, 0.22), 10);
 
+  if (vol) {
+    const parts = [];
+    if (vol.vxn) parts.push(`VXN ${vol.vxn.close.toFixed(1)}`);
+    if (vol.vix) parts.push(`VIX ${vol.vix.close.toFixed(1)}`);
+    if (vol.gvz) parts.push(`GVZ ${vol.gvz.close.toFixed(1)}`);
+    if (parts.length > 0) {
+      const cText = header.addText(parts.join("·"));
+      cText.font = Font.boldMonospacedSystemFont(8.5);
+      cText.textColor = PALETTE.textSecondary;
+      cText.lineLimit = 1;
+      cText.minimumScaleFactor = 0.8;
+    }
+    if (vol.isTermStructureInverted) {
+      addPill(header, "倒挂", PALETTE.textPrimary, PALETTE.dangerRed, 7.5);
+    }
+  } else if (mode !== "live") {
+    const mBadge = header.addText(mode === "cache" ? "缓存" : "示例");
+    mBadge.font = Font.mediumSystemFont(8.5);
+    mBadge.textColor = PALETTE.textMuted;
+  }
+
+  widget.addSpacer(5);
+  addHairlineH(widget);
   widget.addSpacer(6);
+
+  // Two-Column High-Density Split: Left = Today (BJT), Right = Upcoming Week & Holidays
+  const body = widget.addStack();
+  body.layoutHorizontally();
+  body.topAlignContent();
+  body.spacing = 8;
+
+  // Left Column: Today
+  const leftCol = body.addStack();
+  leftCol.layoutVertically();
+  leftCol.size = new Size(134, 0);
+
+  const leftHead = leftCol.addStack();
+  leftHead.layoutHorizontally();
+  leftHead.centerAlignContent();
+  const lTitle = leftHead.addText("今日催化 · BJT");
+  lTitle.font = Font.boldSystemFont(9);
+  lTitle.textColor = PALETTE.warningAmber;
+  leftHead.addSpacer();
+  leftCol.addSpacer(4);
 
   if (notice) {
     const nHex = hexForNoticeKind(notice.kind);
-    const bar = widget.addStack();
-    bar.backgroundColor = rgb(nHex, 0.16);
-    bar.cornerRadius = 6;
-    bar.setPadding(4, 8, 4, 8);
-    const nText = bar.addText(`⚠ ${notice.shortBadgeZh}：${notice.nqEsScheduleZh}`);
-    nText.font = Font.boldSystemFont(10);
+    const nBox = leftCol.addStack();
+    nBox.backgroundColor = rgb(nHex, 0.16);
+    nBox.cornerRadius = 5;
+    nBox.setPadding(2.5, 5, 2.5, 5);
+    const nText = nBox.addText(`⚠ ${notice.shortBadgeZh}`);
+    nText.font = Font.boldSystemFont(8.5);
     nText.textColor = rgb(nHex);
     nText.lineLimit = 1;
-    widget.addSpacer(6);
+    leftCol.addSpacer(4);
   }
 
-  if (events.length === 0) {
-    widget.addSpacer();
-    const status = widget.addText(day ? day.sessionStatusZh : "今日宏观日程清淡");
-    status.font = Font.boldSystemFont(13);
-    status.textColor = PALETTE.textPrimary;
-    const sub = widget.addText(`NQ / ES / GC 无 ≥${minStars}★ 宏观催化`);
-    sub.font = Font.regularSystemFont(11);
-    sub.textColor = PALETTE.textMuted;
-    widget.addSpacer();
+  if (todayClusters.length === 0) {
+    const calmTitle = leftCol.addText(`无 ≥${minStars}★ 催化`);
+    calmTitle.font = Font.boldSystemFont(11);
+    calmTitle.textColor = PALETTE.textPrimary;
+    leftCol.addSpacer(2);
+    const calmSub = leftCol.addText(day ? day.sessionStatusZh : "CME 正常开盘");
+    calmSub.font = Font.regularSystemFont(9);
+    calmSub.textColor = PALETTE.textMuted;
+    calmSub.lineLimit = 2;
+    const nextC = getNextUpcomingCluster(snapshot, now.getTime(), minStars);
+    if (nextC) {
+      leftCol.addSpacer(5);
+      const cd = leftCol.addText(`下个 ${shortDateLabel(nextC.dateBjt)} ${nextC.timeBjt}`);
+      cd.font = Font.boldMonospacedSystemFont(8.5);
+      cd.textColor = PALETTE.infoBlue;
+      cd.lineLimit = 1;
+    }
   } else {
-    for (let i = 0; i < events.length; i += 1) {
-      addEventRow(widget, events[i], now.getTime(), true);
-      if (i < events.length - 1) widget.addSpacer(5);
+    for (let i = 0; i < todayClusters.length; i += 1) {
+      const c = todayClusters[i];
+      const passed = c.utcMs <= now.getTime();
+      const sColor = colorForStars(c.maxStars);
+      const multAvg = getClusterMultiplierAvg(c);
+      const metric = getClusterCompactMetric(day, c);
+
+      const card = leftCol.addStack();
+      card.layoutVertically();
+      card.backgroundColor = PALETTE.cardBg;
+      card.cornerRadius = 6;
+      card.setPadding(4, 6, 4, 6);
+
+      const r1 = card.addStack();
+      r1.layoutHorizontally();
+      r1.centerAlignContent();
+      r1.spacing = 4;
+
+      const tTxt = r1.addText(c.timeBjt);
+      tTxt.font = Font.boldMonospacedSystemFont(10);
+      tTxt.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
+
+      const sTxt = r1.addText(starsNumeric(c.maxStars));
+      sTxt.font = Font.boldSystemFont(8.5);
+      sTxt.textColor = sColor;
+      sTxt.textOpacity = passed ? 0.55 : 1;
+
+      if (multAvg !== null) {
+        const mHex = hexForMultiplier(multAvg);
+        const mTxt = r1.addText(formatMultiplier(multAvg));
+        mTxt.font = Font.boldMonospacedSystemFont(8.5);
+        mTxt.textColor = rgb(mHex);
+        mTxt.textOpacity = passed ? 0.55 : 1;
+      }
+      r1.addSpacer();
+
+      const nameTxt = card.addText(shortenWidgetTitle(c.compactTitleZh));
+      nameTxt.font = Font.boldSystemFont(10);
+      nameTxt.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
+      nameTxt.lineLimit = 1;
+      nameTxt.minimumScaleFactor = 0.85;
+
+      if (metric && todayClusters.length <= 2) {
+        const metTxt = card.addText(metric);
+        metTxt.font = Font.mediumMonospacedSystemFont(8);
+        metTxt.textColor = PALETTE.textMuted;
+        metTxt.lineLimit = 1;
+        metTxt.minimumScaleFactor = 0.82;
+      }
+
+      if (i < todayClusters.length - 1) leftCol.addSpacer(4);
     }
   }
+  leftCol.addSpacer();
+
+  // Hairline Vertical Divider
+  const vDiv = body.addStack();
+  vDiv.backgroundColor = rgb("#263147", 0.9);
+  vDiv.size = new Size(1, 108);
+
+  // Right Column: Next 7 Days & Upcoming Holidays
+  const rightCol = body.addStack();
+  rightCol.layoutVertically();
+
+  const rightHead = rightCol.addStack();
+  rightHead.layoutHorizontally();
+  rightHead.centerAlignContent();
+  const rTitle = rightHead.addText("未来一周 & 休市");
+  rTitle.font = Font.boldSystemFont(9);
+  rTitle.textColor = PALETTE.infoBlue;
+  rightHead.addSpacer();
+  rightCol.addSpacer(4);
+
+  if (weekItems.length === 0) {
+    const emptyW = rightCol.addText("未来一周暂无重点催化或休市");
+    emptyW.font = Font.regularSystemFont(9.5);
+    emptyW.textColor = PALETTE.textMuted;
+    emptyW.lineLimit = 2;
+  } else {
+    for (let i = 0; i < weekItems.length; i += 1) {
+      addCompactWeekRow(rightCol, weekItems[i], true);
+      if (i < weekItems.length - 1) rightCol.addSpacer(4.5);
+    }
+  }
+  rightCol.addSpacer();
 }
 
 function renderSystemLarge(widget, snapshot, day, now, minStars, mode) {
@@ -990,62 +1360,91 @@ function renderSystemLarge(widget, snapshot, day, now, minStars, mode) {
     widget.addSpacer(7);
   }
 
-  // Events list
-  const secLabel = widget.addText(`今日北京时间日程（≥${minStars}★${mode === "cache" ? " · 离线缓存" : mode === "demo" ? " · 示例" : ""}）`);
-  secLabel.font = Font.boldSystemFont(10);
-  secLabel.textColor = PALETTE.textMuted;
-  widget.addSpacer(5);
+  // Events list (clustered so identical timestamps do not waste rows)
+  const todayClusters = getPrioritizedClusters(day, now.getTime(), minStars, notice ? 2 : 3);
+  const weekItems = buildUpcomingWeekItems(snapshot, day ? day.dateBjt : toBjtParts(now).dateBjt, now.getTime(), minStars, 5);
 
-  if (events.length === 0) {
+  const secLabel = widget.addText(`今日北京时间催化（≥${minStars}★${mode === "cache" ? " · 离线缓存" : mode === "demo" ? " · 示例" : ""}）`);
+  secLabel.font = Font.boldSystemFont(10);
+  secLabel.textColor = PALETTE.warningAmber;
+  widget.addSpacer(4);
+
+  if (todayClusters.length === 0) {
     const none = widget.addText(`今日无 ≥${minStars}★ 宏观催化，专注盘面与风控。`);
-    none.font = Font.mediumSystemFont(11);
+    none.font = Font.mediumSystemFont(10.5);
     none.textColor = PALETTE.textSecondary;
   } else {
-    for (let i = 0; i < events.length; i += 1) {
-      addEventRow(widget, events[i], now.getTime(), true);
-      if (i < events.length - 1) widget.addSpacer(4);
+    for (let i = 0; i < todayClusters.length; i += 1) {
+      const c = todayClusters[i];
+      const passed = c.utcMs <= now.getTime();
+      const sColor = colorForStars(c.maxStars);
+      const multAvg = getClusterMultiplierAvg(c);
+      const metric = getClusterCompactMetric(day, c);
+
+      const row = widget.addStack();
+      row.layoutHorizontally();
+      row.centerAlignContent();
+      row.spacing = 5;
+      row.backgroundColor = PALETTE.cardBg;
+      row.cornerRadius = 7;
+      row.setPadding(4, 7, 4, 7);
+
+      const t = row.addText(c.timeBjt);
+      t.font = Font.boldMonospacedSystemFont(10.5);
+      t.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
+
+      const s = row.addText(starsNumeric(c.maxStars));
+      s.font = Font.boldSystemFont(9);
+      s.textColor = sColor;
+      s.textOpacity = passed ? 0.55 : 1;
+
+      if (multAvg !== null) {
+        const mHex = hexForMultiplier(multAvg);
+        addPill(row, formatMultiplier(multAvg), rgb(mHex), rgb(mHex, passed ? 0.10 : 0.20), 8);
+      }
+
+      const ttl = row.addText(shortenWidgetTitle(c.compactTitleZh));
+      ttl.font = Font.semiboldSystemFont(10.5);
+      ttl.textColor = passed ? PALETTE.textMuted : PALETTE.textPrimary;
+      ttl.lineLimit = 1;
+
+      row.addSpacer();
+
+      if (metric) {
+        const mTxt = row.addText(metric);
+        mTxt.font = Font.mediumMonospacedSystemFont(8.5);
+        mTxt.textColor = PALETTE.textMuted;
+        mTxt.lineLimit = 1;
+      }
+
+      if (i < todayClusters.length - 1) widget.addSpacer(4);
+    }
+  }
+
+  widget.addSpacer(7);
+  addHairlineH(widget);
+  widget.addSpacer(6);
+
+  const weekHead = widget.addText("未来一周重点催化 & 休市雷达");
+  weekHead.font = Font.boldSystemFont(10);
+  weekHead.textColor = PALETTE.infoBlue;
+  widget.addSpacer(4);
+
+  if (weekItems.length === 0) {
+    const calmFoot = widget.addText("未来一周暂无重点催化或特殊休市");
+    calmFoot.font = Font.regularSystemFont(10);
+    calmFoot.textColor = PALETTE.textMuted;
+  } else {
+    for (let i = 0; i < weekItems.length; i += 1) {
+      addCompactWeekRow(widget, weekItems[i], true);
+      if (i < weekItems.length - 1) widget.addSpacer(4);
     }
   }
 
   widget.addSpacer();
 
   // Compact 1-line CBOE Volatility Strip (null-safe)
-  if (addCboeVolatilityStrip(widget, snapshot ? snapshot.marketVolatility : null)) {
-    widget.addSpacer(6);
-  }
-
-  // Upcoming holiday/early-close radar footer
-  const footHeader = widget.addText("近期休市 / 提前收盘雷达");
-  footHeader.font = Font.boldSystemFont(10);
-  footHeader.textColor = PALETTE.warningAmber;
-  widget.addSpacer(3);
-
-  if (upcomingNotices.length === 0) {
-    const calmFoot = widget.addText("未来 30 天无 CME 特殊休市安排");
-    calmFoot.font = Font.regularSystemFont(10);
-    calmFoot.textColor = PALETTE.textMuted;
-  } else {
-    for (const item of upcomingNotices.slice(0, 2)) {
-      const nHex = hexForNoticeKind(item.kind);
-      const row = widget.addStack();
-      row.layoutHorizontally();
-      row.spacing = 5;
-
-      const dText = row.addText(shortDateLabel(item.dateBjt));
-      dText.font = Font.boldMonospacedSystemFont(10);
-      dText.textColor = PALETTE.textPrimary;
-
-      const bText = row.addText(item.shortBadgeZh);
-      bText.font = Font.boldSystemFont(9);
-      bText.textColor = rgb(nHex);
-
-      const tText = row.addText(item.titleZh);
-      tText.font = Font.regularSystemFont(10);
-      tText.textColor = PALETTE.textSecondary;
-      tText.lineLimit = 1;
-      row.addSpacer();
-    }
-  }
+  addCboeVolatilityStrip(widget, snapshot ? snapshot.marketVolatility : null);
 }
 
 async function main() {
@@ -1055,12 +1454,13 @@ async function main() {
   const day = getActiveBriefing(snapshot, now);
 
   const widget = new ListWidget();
+  widget.url = WEB_DASHBOARD_URL;
   widget.refreshAfterDate = new Date(now.getTime() + REFRESH_INTERVAL_MINUTES * 60 * 1000);
 
   const runsInWidget = Boolean(typeof config !== "undefined" && config.runsInWidget);
   const family = (typeof config !== "undefined" && config.widgetFamily)
     ? config.widgetFamily
-    : (runsInWidget ? "medium" : "large");
+    : "medium";
 
   switch (family) {
     case "accessoryInline":
@@ -1073,14 +1473,14 @@ async function main() {
       renderAccessoryRectangular(widget, day, now, minStars);
       break;
     case "small":
-      renderSystemSmall(widget, day, now, minStars, mode);
+      renderSystemSmall(widget, snapshot, day, now, minStars, mode);
       break;
     case "large":
       renderSystemLarge(widget, snapshot, day, now, minStars, mode);
       break;
     case "medium":
     default:
-      renderSystemMedium(widget, day, now, minStars, mode);
+      renderSystemMedium(widget, snapshot, day, now, minStars, mode);
       break;
   }
 
