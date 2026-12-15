@@ -1,0 +1,23 @@
+{
+  "name": "macro-radar-nq-es-gc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NQ/ES/GC macro economic calendar pipeline, CME holiday/early-close detector, WeCom personal WeChat pusher, and iOS Lock Screen/Home Screen WidgetKit app.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "build-snapshot": "node --use-env-proxy src/cli.ts build-snapshot",
+    "tick": "node --use-env-proxy src/cli.ts tick",
+    "tick:dry": "node --use-env-proxy src/cli.ts tick --dry-run",
+    "preview": "node --use-env-proxy src/cli.ts preview",
+    "test-wecom": "node --use-env-proxy src/cli.ts test-wecom"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
