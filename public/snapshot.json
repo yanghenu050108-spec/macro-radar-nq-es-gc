@@ -1,0 +1,1303 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-15T14:47:28.593Z",
+  "generatedAtBjt": "2026-12-15 22:47",
+  "timezone": "Asia/Shanghai",
+  "focusInstruments": [
+    "NQ",
+    "ES",
+    "GC"
+  ],
+  "sources": {
+    "primary": "forexfactory",
+    "secondary": "tradingview",
+    "fetchedAtUtc": "2026-12-15T14:46:06.163Z",
+    "warnings": []
+  },
+  "marketVolatility": {
+    "asOfDate": "2026-12-14",
+    "vix": {
+      "symbol": "VIX",
+      "close": 24.61,
+      "changePct": 5.8,
+      "percentile1y": 90,
+      "tradeDate": "2026-12-14"
+    },
+    "vix9d": {
+      "symbol": "VIX9D",
+      "close": 25.27,
+      "changePct": 8.5,
+      "percentile1y": 90,
+      "tradeDate": "2026-12-14"
+    },
+    "vxn": {
+      "symbol": "VXN",
+      "close": 31.72,
+      "changePct": 2.3,
+      "percentile1y": 93,
+      "tradeDate": "2026-12-14"
+    },
+    "gvz": {
+      "symbol": "GVZ",
+      "close": 30.58,
+      "changePct": 3.8,
+      "percentile1y": 78,
+      "tradeDate": "2026-12-14"
+    },
+    "isTermStructureInverted": true,
+    "inversionSpread": 0.66,
+    "summaryZh": "标普 VIX 24.61（+5.8%，1年90%分位） | 纳指 VXN 31.72 | 黄金 GVZ 30.58 | ⚠ 期限结构倒挂 VIX9D 25.27 > VIX 24.61（+0.66）"
+  },
+  "days": [
+    {
+      "dateBjt": "2026-12-15",
+      "weekdayZh": "周二",
+      "isWeekend": false,
+      "riskLevel": "elevated",
+      "riskBadgeZh": "关注 3★",
+      "maxStars": 3,
+      "sessionStatusZh": "正常交易时段（美股与 CME/COMEX 常规开盘）",
+      "notices": [],
+      "clusters": [
+        {
+          "id": "cluster:2026-12-15T13:30:00.000Z:USD",
+          "utcIso": "2026-12-15T13:30:00.000Z",
+          "utcMs": 1797341400000,
+          "dateBjt": "2026-12-15",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "maxStars": 3,
+          "maxMultAvg": 1.3,
+          "compactTitleZh": "美国PPI/核心PPI",
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "eventIds": [
+            "2026-12-15T13:30:00.000Z:USD:us-ppi:ppi-yoy",
+            "2026-12-15T13:30:00.000Z:USD:us-ppi:ppi-m-m",
+            "2026-12-15T13:30:00.000Z:USD:us-core-ppi:core-ppi-yoy",
+            "2026-12-15T13:30:00.000Z:USD:us-core-ppi:core-ppi-m-m"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "2026-12-15T13:30:00.000Z:USD:us-ppi:ppi-yoy",
+          "utcIso": "2026-12-15T13:30:00.000Z",
+          "utcMs": 1797341400000,
+          "dateBjt": "2026-12-15",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "PPI YoY",
+          "titleZh": "美国PPI年率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.4,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "CPI 上游指标，常走一波干脆短波动，出数前后十几分钟先别追。",
+          "forecast": "5.9%",
+          "previous": "6.3%",
+          "actual": "5.7%",
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-15T13:30:00.000Z:USD:us-ppi:ppi-m-m",
+          "utcIso": "2026-12-15T13:30:00.000Z",
+          "utcMs": 1797341400000,
+          "dateBjt": "2026-12-15",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "PPI m/m",
+          "titleZh": "美国PPI月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.4,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "CPI 上游指标，常走一波干脆短波动，出数前后十几分钟先别追。",
+          "forecast": "-0.1%",
+          "previous": "0.3%",
+          "actual": "-0.1%",
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-15T13:30:00.000Z:USD:us-core-ppi:core-ppi-yoy",
+          "utcIso": "2026-12-15T13:30:00.000Z",
+          "utcMs": 1797341400000,
+          "dateBjt": "2026-12-15",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Core PPI YoY",
+          "titleZh": "美国核心PPI年率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.4,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "CPI 上游指标，常走一波干脆短波动，出数前后十几分钟先别追。",
+          "forecast": "5.1%",
+          "previous": "4.7%",
+          "actual": "4.9%",
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-15T13:30:00.000Z:USD:us-core-ppi:core-ppi-m-m",
+          "utcIso": "2026-12-15T13:30:00.000Z",
+          "utcMs": 1797341400000,
+          "dateBjt": "2026-12-15",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Core PPI m/m",
+          "titleZh": "美国核心PPI月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.4,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "CPI 上游指标，常走一波干脆短波动，出数前后十几分钟先别追。",
+          "forecast": "0.2%",
+          "previous": "0.3%",
+          "actual": "0.4%",
+          "source": "forexfactory"
+        }
+      ]
+    },
+    {
+      "dateBjt": "2026-12-16",
+      "weekdayZh": "周三",
+      "isWeekend": false,
+      "riskLevel": "elevated",
+      "riskBadgeZh": "关注 3★",
+      "maxStars": 3,
+      "sessionStatusZh": "正常交易时段（美股与 CME/COMEX 常规开盘）",
+      "notices": [],
+      "clusters": [
+        {
+          "id": "cluster:2026-12-16T13:30:00.000Z:USD",
+          "utcIso": "2026-12-16T13:30:00.000Z",
+          "utcMs": 1797427800000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "maxStars": 3,
+          "maxMultAvg": 1.2,
+          "compactTitleZh": "美国零售/核心零售",
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "eventIds": [
+            "2026-12-16T13:30:00.000Z:USD:us-core-retail-sales:core-retail-sales-m-m",
+            "2026-12-16T13:30:00.000Z:USD:us-retail-sales:retail-sales-yoy",
+            "2026-12-16T13:30:00.000Z:USD:us-retail-sales-control:retail-sales-control-group",
+            "2026-12-16T13:30:00.000Z:USD:us-retail-sales:retail-sales-m-m"
+          ]
+        },
+        {
+          "id": "cluster:2026-12-16T14:45:00.000Z:USD",
+          "utcIso": "2026-12-16T14:45:00.000Z",
+          "utcMs": 1797432300000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "22:45",
+          "currency": "USD",
+          "maxStars": 3,
+          "maxMultAvg": null,
+          "compactTitleZh": "美国标普全球制造业/服务业PMI初值",
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "eventIds": [
+            "2026-12-16T14:45:00.000Z:USD:us-flash-mfg-pmi:flash-manufacturing-pmi",
+            "2026-12-16T14:45:00.000Z:USD:us-flash-services-pmi:flash-services-pmi"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "2026-12-16T13:30:00.000Z:USD:us-core-retail-sales:core-retail-sales-m-m",
+          "utcIso": "2026-12-16T13:30:00.000Z",
+          "utcMs": 1797427800000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Core Retail Sales m/m",
+          "titleZh": "美国核心零售销售月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.2,
+            "nq": 1.3,
+            "es": 1.2,
+            "gc": 1.3
+          },
+          "traderTipZh": "常引发开盘前十来分钟短脉冲，很少单独改写全天波幅。",
+          "forecast": "-0.1%",
+          "previous": "0.6%",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-16T13:30:00.000Z:USD:us-retail-sales:retail-sales-yoy",
+          "utcIso": "2026-12-16T13:30:00.000Z",
+          "utcMs": 1797427800000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Retail Sales YoY",
+          "titleZh": "美国零售销售年率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.2,
+            "nq": 1.3,
+            "es": 1.2,
+            "gc": 1.3
+          },
+          "traderTipZh": "常引发开盘前十来分钟短脉冲，很少单独改写全天波幅。",
+          "forecast": null,
+          "previous": "6.82%",
+          "actual": null,
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-16T13:30:00.000Z:USD:us-retail-sales-control:retail-sales-control-group",
+          "utcIso": "2026-12-16T13:30:00.000Z",
+          "utcMs": 1797427800000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Retail Sales Control Group",
+          "titleZh": "美国零售销售控制组月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.2,
+            "nq": 1.3,
+            "es": 1.2,
+            "gc": 1.3
+          },
+          "traderTipZh": "常引发开盘前十来分钟短脉冲，很少单独改写全天波幅。",
+          "forecast": "0.4%",
+          "previous": "0.6%",
+          "actual": null,
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-16T13:30:00.000Z:USD:us-retail-sales:retail-sales-m-m",
+          "utcIso": "2026-12-16T13:30:00.000Z",
+          "utcMs": 1797427800000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Retail Sales m/m",
+          "titleZh": "美国零售销售月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.2,
+            "nq": 1.3,
+            "es": 1.2,
+            "gc": 1.3
+          },
+          "traderTipZh": "常引发开盘前十来分钟短脉冲，很少单独改写全天波幅。",
+          "forecast": "0.0%",
+          "previous": "0.2%",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-16T14:45:00.000Z:USD:us-flash-mfg-pmi:flash-manufacturing-pmi",
+          "utcIso": "2026-12-16T14:45:00.000Z",
+          "utcMs": 1797432300000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "22:45",
+          "currency": "USD",
+          "rawTitle": "Flash Manufacturing PMI",
+          "titleZh": "美国标普全球制造业PMI初值",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "美股开盘后 15 分钟公布，明显偏离荣枯线预期时易带动短线情绪波动。",
+          "forecast": "54.0",
+          "previous": "54.5",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-16T14:45:00.000Z:USD:us-flash-services-pmi:flash-services-pmi",
+          "utcIso": "2026-12-16T14:45:00.000Z",
+          "utcMs": 1797432300000,
+          "dateBjt": "2026-12-16",
+          "timeBjt": "22:45",
+          "currency": "USD",
+          "rawTitle": "Flash Services PMI",
+          "titleZh": "美国标普全球服务业PMI初值",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "服务业景气初值与价格分项偏离预期时，留意美债收益率与股指短线反应。",
+          "forecast": "54.4",
+          "previous": "54.7",
+          "actual": null,
+          "source": "forexfactory"
+        }
+      ]
+    },
+    {
+      "dateBjt": "2026-12-17",
+      "weekdayZh": "周四",
+      "isWeekend": false,
+      "riskLevel": "extreme",
+      "riskBadgeZh": "核弹级 5★",
+      "maxStars": 5,
+      "sessionStatusZh": "正常交易时段（美股与 CME/COMEX 常规开盘）",
+      "notices": [],
+      "clusters": [
+        {
+          "id": "cluster:2026-12-17T12:00:00.000Z:GBP",
+          "utcIso": "2026-12-17T12:00:00.000Z",
+          "utcMs": 1797508800000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "20:00",
+          "currency": "GBP",
+          "maxStars": 5,
+          "maxMultAvg": null,
+          "compactTitleZh": "英国央行利率决议",
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "eventIds": [
+            "2026-12-17T12:00:00.000Z:GBP:boe-rate:official-bank-rate",
+            "2026-12-17T12:00:00.000Z:GBP:boe-rate-votes:mpc-official-bank-rate-votes",
+            "2026-12-17T12:00:00.000Z:GBP:boe-policy-summary:monetary-policy-summary"
+          ]
+        },
+        {
+          "id": "cluster:2026-12-17T13:15:00.000Z:EUR",
+          "utcIso": "2026-12-17T13:15:00.000Z",
+          "utcMs": 1797513300000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "21:15",
+          "currency": "EUR",
+          "maxStars": 5,
+          "maxMultAvg": null,
+          "compactTitleZh": "欧洲央行利率决议",
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "eventIds": [
+            "2026-12-17T13:15:00.000Z:EUR:ecb-rate:main-refinancing-rate",
+            "2026-12-17T13:15:00.000Z:EUR:ecb-policy-statement:monetary-policy-statement"
+          ]
+        },
+        {
+          "id": "cluster:2026-12-17T13:45:00.000Z:EUR",
+          "utcIso": "2026-12-17T13:45:00.000Z",
+          "utcMs": 1797515100000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "21:45",
+          "currency": "EUR",
+          "maxStars": 4,
+          "maxMultAvg": null,
+          "compactTitleZh": "欧洲央行新闻发布会",
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "eventIds": [
+            "2026-12-17T13:45:00.000Z:EUR:ecb-press-conf:ecb-press-conference"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "2026-12-17T12:00:00.000Z:GBP:boe-rate:official-bank-rate",
+          "utcIso": "2026-12-17T12:00:00.000Z",
+          "utcMs": 1797508800000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "20:00",
+          "currency": "GBP",
+          "rawTitle": "Official Bank Rate",
+          "titleZh": "英国央行利率决议",
+          "stars": 5,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "英央行利率与投票分歧易扰动欧债收益率与美元指数，短线外溢至黄金与股指。",
+          "forecast": "4.25%",
+          "previous": "4.00%",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-17T12:00:00.000Z:GBP:boe-rate-votes:mpc-official-bank-rate-votes",
+          "utcIso": "2026-12-17T12:00:00.000Z",
+          "utcMs": 1797508800000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "20:00",
+          "currency": "GBP",
+          "rawTitle": "MPC Official Bank Rate Votes",
+          "titleZh": "英国央行利率投票比例",
+          "stars": 3,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "投票分歧超出预期时，欧盘时段易带动英镑与黄金出现短脉冲。",
+          "forecast": "5-0-4",
+          "previous": "9-0-0",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-17T12:00:00.000Z:GBP:boe-policy-summary:monetary-policy-summary",
+          "utcIso": "2026-12-17T12:00:00.000Z",
+          "utcMs": 1797508800000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "20:00",
+          "currency": "GBP",
+          "rawTitle": "Monetary Policy Summary",
+          "titleZh": "英国央行货币政策纪要",
+          "stars": 3,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "配合英央行决议公布，留意政策指引对欧债收益率与黄金的短线溢出。",
+          "forecast": null,
+          "previous": null,
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-17T13:15:00.000Z:EUR:ecb-rate:main-refinancing-rate",
+          "utcIso": "2026-12-17T13:15:00.000Z",
+          "utcMs": 1797513300000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "21:15",
+          "currency": "EUR",
+          "rawTitle": "Main Refinancing Rate",
+          "titleZh": "欧洲央行利率决议",
+          "stars": 5,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "欧央行利率路径牵动欧元与美元指数，常向黄金与美股盘前纳指传导急波。",
+          "forecast": "2.90%",
+          "previous": "2.65%",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-17T13:15:00.000Z:EUR:ecb-policy-statement:monetary-policy-statement",
+          "utcIso": "2026-12-17T13:15:00.000Z",
+          "utcMs": 1797513300000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "21:15",
+          "currency": "EUR",
+          "rawTitle": "Monetary Policy Statement",
+          "titleZh": "欧洲央行货币政策声明",
+          "stars": 3,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "欧央行声明措辞变化常经由美元指数与欧债收益率向黄金短线传导。",
+          "forecast": null,
+          "previous": null,
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-17T13:45:00.000Z:EUR:ecb-press-conf:ecb-press-conference",
+          "utcIso": "2026-12-17T13:45:00.000Z",
+          "utcMs": 1797515100000,
+          "dateBjt": "2026-12-17",
+          "timeBjt": "21:45",
+          "currency": "EUR",
+          "rawTitle": "ECB Press Conference",
+          "titleZh": "欧洲央行新闻发布会",
+          "stars": 4,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "欧央行行长措辞与问答常修正利率路径预期，留意美元指数与黄金联动。",
+          "forecast": null,
+          "previous": null,
+          "actual": null,
+          "source": "forexfactory"
+        }
+      ]
+    },
+    {
+      "dateBjt": "2026-12-18",
+      "weekdayZh": "周五",
+      "isWeekend": false,
+      "riskLevel": "extreme",
+      "riskBadgeZh": "核弹级 5★",
+      "maxStars": 5,
+      "sessionStatusZh": "美股四巫日（NQ/ES 季月交割）（尾盘与开盘波动放大，注意换月）",
+      "notices": [
+        {
+          "kind": "quadruple_witching",
+          "id": "notice:2026-12-18:quadruple-witching",
+          "dateBjt": "2026-12-18",
+          "stars": 4,
+          "titleZh": "美股四巫日（NQ/ES 季月交割）",
+          "shortBadgeZh": "四巫日",
+          "nqEsScheduleZh": "CME NQ/ES 正常交易，季月股指期货与期权集中到期交割",
+          "gcScheduleZh": "COMEX GC 正常交易",
+          "liquidityNoteZh": "四巫日叠加 NQ/ES 季月交割，尾盘与开盘波动放大，需留意主力合约换月与移仓滑点。",
+          "affectedInstruments": [
+            "NQ",
+            "ES"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster:2026-12-18T03:30:00.000Z:JPY",
+          "utcIso": "2026-12-18T03:30:00.000Z",
+          "utcMs": 1797564600000,
+          "dateBjt": "2026-12-18",
+          "timeBjt": "11:30",
+          "currency": "JPY",
+          "maxStars": 5,
+          "maxMultAvg": null,
+          "compactTitleZh": "日本央行利率决议",
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "eventIds": [
+            "2026-12-18T03:30:00.000Z:JPY:boj-rate:boj-policy-rate",
+            "2026-12-18T03:30:00.000Z:JPY:boj-policy-statement:monetary-policy-statement"
+          ]
+        },
+        {
+          "id": "cluster:2026-12-18T06:30:00.000Z:JPY",
+          "utcIso": "2026-12-18T06:30:00.000Z",
+          "utcMs": 1797575400000,
+          "dateBjt": "2026-12-18",
+          "timeBjt": "14:30",
+          "currency": "JPY",
+          "maxStars": 4,
+          "maxMultAvg": null,
+          "compactTitleZh": "日本央行新闻发布会",
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "eventIds": [
+            "2026-12-18T06:30:00.000Z:JPY:boj-press-conf:boj-press-conference"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "2026-12-18T03:30:00.000Z:JPY:boj-rate:boj-policy-rate",
+          "utcIso": "2026-12-18T03:30:00.000Z",
+          "utcMs": 1797564600000,
+          "dateBjt": "2026-12-18",
+          "timeBjt": "11:30",
+          "currency": "JPY",
+          "rawTitle": "BOJ Policy Rate",
+          "titleZh": "日本央行利率决议",
+          "stars": 5,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "日央行政策意外易触发日元套息平仓，亚盘至美盘常向黄金与纳指外溢剧震。",
+          "forecast": "<1.50%",
+          "previous": "<1.25%",
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-18T03:30:00.000Z:JPY:boj-policy-statement:monetary-policy-statement",
+          "utcIso": "2026-12-18T03:30:00.000Z",
+          "utcMs": 1797564600000,
+          "dateBjt": "2026-12-18",
+          "timeBjt": "11:30",
+          "currency": "JPY",
+          "rawTitle": "Monetary Policy Statement",
+          "titleZh": "日本央行货币政策声明",
+          "stars": 3,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "日央行声明或意见摘要偏鹰时，留意亚盘日元急升对黄金与纳指的传导。",
+          "forecast": null,
+          "previous": null,
+          "actual": null,
+          "source": "forexfactory"
+        },
+        {
+          "id": "2026-12-18T06:30:00.000Z:JPY:boj-press-conf:boj-press-conference",
+          "utcIso": "2026-12-18T06:30:00.000Z",
+          "utcMs": 1797575400000,
+          "dateBjt": "2026-12-18",
+          "timeBjt": "14:30",
+          "currency": "JPY",
+          "rawTitle": "BOJ Press Conference",
+          "titleZh": "日本央行新闻发布会",
+          "stars": 4,
+          "instruments": [
+            "GC",
+            "NQ",
+            "ES"
+          ],
+          "volatilityMult": null,
+          "traderTipZh": "日央行行长释放加息或汇市信号时，日元急波易外溢至亚欧盘黄金与纳指。",
+          "forecast": null,
+          "previous": null,
+          "actual": null,
+          "source": "forexfactory"
+        }
+      ]
+    },
+    {
+      "dateBjt": "2026-12-19",
+      "weekdayZh": "周六",
+      "isWeekend": true,
+      "riskLevel": "calm",
+      "riskBadgeZh": "常规平静",
+      "maxStars": 0,
+      "sessionStatusZh": "周末休市（北京时间周一早间 CME 恢复开盘）",
+      "notices": [],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-20",
+      "weekdayZh": "周日",
+      "isWeekend": true,
+      "riskLevel": "calm",
+      "riskBadgeZh": "常规平静",
+      "maxStars": 0,
+      "sessionStatusZh": "周末休市（北京时间周一早间 CME 恢复开盘）",
+      "notices": [],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-21",
+      "weekdayZh": "周一",
+      "isWeekend": false,
+      "riskLevel": "calm",
+      "riskBadgeZh": "常规平静",
+      "maxStars": 0,
+      "sessionStatusZh": "正常交易时段（美股与 CME/COMEX 常规开盘）",
+      "notices": [],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-22",
+      "weekdayZh": "周二",
+      "isWeekend": false,
+      "riskLevel": "calm",
+      "riskBadgeZh": "常规平静",
+      "maxStars": 0,
+      "sessionStatusZh": "正常交易时段（美股与 CME/COMEX 常规开盘）",
+      "notices": [],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-23",
+      "weekdayZh": "周三",
+      "isWeekend": false,
+      "riskLevel": "holiday_thin",
+      "riskBadgeZh": "跨年封盘·低流动",
+      "maxStars": 3,
+      "sessionStatusZh": "欧美圣诞—元旦跨年封盘周（欧美机构封盘结算，流动性偏薄，谨防横盘磨损与假突破）",
+      "notices": [
+        {
+          "kind": "xmas_newyear_thin",
+          "id": "notice:2026-12-23:xmas-newyear-thin",
+          "dateBjt": "2026-12-23",
+          "stars": 3,
+          "titleZh": "欧美圣诞—元旦跨年封盘周",
+          "shortBadgeZh": "跨年封盘·低流动",
+          "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+          "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+          "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+          "affectedInstruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster:2026-12-23T13:30:00.000Z:USD",
+          "utcIso": "2026-12-23T13:30:00.000Z",
+          "utcMs": 1798032600000,
+          "dateBjt": "2026-12-23",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "maxStars": 3,
+          "maxMultAvg": 1.3,
+          "compactTitleZh": "美国PCE/核心PCE 等5项",
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "eventIds": [
+            "2026-12-23T13:30:00.000Z:USD:us-gdp-revision:gdp-growth-rate-qoq-final",
+            "2026-12-23T13:30:00.000Z:USD:us-pce:pce-price-index-yoy",
+            "2026-12-23T13:30:00.000Z:USD:us-pce:pce-price-index-mom",
+            "2026-12-23T13:30:00.000Z:USD:us-core-pce:core-pce-price-index-yoy",
+            "2026-12-23T13:30:00.000Z:USD:us-core-pce:core-pce-price-index-mom"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "2026-12-23T13:30:00.000Z:USD:us-gdp-revision:gdp-growth-rate-qoq-final",
+          "utcIso": "2026-12-23T13:30:00.000Z",
+          "utcMs": 1798032600000,
+          "dateBjt": "2026-12-23",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "GDP Growth Rate QoQ Final",
+          "titleZh": "美国GDP终值季率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.2,
+            "nq": 1.3,
+            "es": 1.2,
+            "gc": 1.3
+          },
+          "traderTipZh": "分清初值与修正值，初值盘前节奏偏快，修正值通常波澜不大。",
+          "forecast": null,
+          "previous": "2.2%",
+          "actual": null,
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-23T13:30:00.000Z:USD:us-pce:pce-price-index-yoy",
+          "utcIso": "2026-12-23T13:30:00.000Z",
+          "utcMs": 1798032600000,
+          "dateBjt": "2026-12-23",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "PCE Price Index YoY",
+          "titleZh": "美国PCE物价指数年率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.3,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "美联储最看重的通胀尺子，但因比 CPI 晚约两周公布多已提前消化，仅明显意外时猛动。",
+          "forecast": null,
+          "previous": "3.8%",
+          "actual": null,
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-23T13:30:00.000Z:USD:us-pce:pce-price-index-mom",
+          "utcIso": "2026-12-23T13:30:00.000Z",
+          "utcMs": 1798032600000,
+          "dateBjt": "2026-12-23",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "PCE Price Index MoM",
+          "titleZh": "美国PCE物价指数月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.3,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "美联储最看重的通胀尺子，但因比 CPI 晚约两周公布多已提前消化，仅明显意外时猛动。",
+          "forecast": "0%",
+          "previous": "0.3%",
+          "actual": null,
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-23T13:30:00.000Z:USD:us-core-pce:core-pce-price-index-yoy",
+          "utcIso": "2026-12-23T13:30:00.000Z",
+          "utcMs": 1798032600000,
+          "dateBjt": "2026-12-23",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Core PCE Price Index YoY",
+          "titleZh": "美国核心PCE物价指数年率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.3,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "美联储最看重的通胀尺子，但因比 CPI 晚约两周公布多已提前消化，仅明显意外时猛动。",
+          "forecast": "3.3%",
+          "previous": "3.3%",
+          "actual": null,
+          "source": "tradingview"
+        },
+        {
+          "id": "2026-12-23T13:30:00.000Z:USD:us-core-pce:core-pce-price-index-mom",
+          "utcIso": "2026-12-23T13:30:00.000Z",
+          "utcMs": 1798032600000,
+          "dateBjt": "2026-12-23",
+          "timeBjt": "21:30",
+          "currency": "USD",
+          "rawTitle": "Core PCE Price Index MoM",
+          "titleZh": "美国核心PCE物价指数月率",
+          "stars": 3,
+          "instruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ],
+          "volatilityMult": {
+            "avg": 1.3,
+            "nq": 1.3,
+            "es": 1.3,
+            "gc": 1.2
+          },
+          "traderTipZh": "美联储最看重的通胀尺子，但因比 CPI 晚约两周公布多已提前消化，仅明显意外时猛动。",
+          "forecast": "0.2%",
+          "previous": "0.3%",
+          "actual": null,
+          "source": "tradingview"
+        }
+      ]
+    },
+    {
+      "dateBjt": "2026-12-24",
+      "weekdayZh": "周四",
+      "isWeekend": false,
+      "riskLevel": "holiday_thin",
+      "riskBadgeZh": "提前休市·低流动",
+      "maxStars": 4,
+      "sessionStatusZh": "圣诞节前夕（平安夜）提前休市（美股 13:00 ET（次日 02:00 BJT）收盘，CME NQ/ES 12:15 CT（次日 02:15 BJT）提前休市；COMEX GC 12:45 CT（次日 02:45 BJT）提前休市）",
+      "notices": [
+        {
+          "kind": "early_close",
+          "id": "notice:2026-12-24:christmas-eve",
+          "dateBjt": "2026-12-24",
+          "stars": 4,
+          "titleZh": "圣诞节前夕（平安夜）",
+          "shortBadgeZh": "半日市·提前休市",
+          "nqEsScheduleZh": "美股 13:00 ET（次日 02:00 BJT）收盘，CME NQ/ES 12:15 CT（次日 02:15 BJT）提前休市",
+          "gcScheduleZh": "COMEX GC 12:45 CT（次日 02:45 BJT）提前休市",
+          "liquidityNoteZh": "美股半日交易且 CME/COMEX 同步提前停盘，午后流动性骤降，注意提前平仓与撤单。",
+          "affectedInstruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ]
+        }
+      ],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-25",
+      "weekdayZh": "周五",
+      "isWeekend": false,
+      "riskLevel": "holiday_closed",
+      "riskBadgeZh": "全天休市",
+      "maxStars": 5,
+      "sessionStatusZh": "圣诞节全天休市（美股与 CME NQ/ES 全天休市；COMEX GC 全天休市）",
+      "notices": [
+        {
+          "kind": "full_close",
+          "id": "notice:2026-12-25:christmas-day",
+          "dateBjt": "2026-12-25",
+          "stars": 5,
+          "titleZh": "圣诞节",
+          "shortBadgeZh": "全天休市",
+          "nqEsScheduleZh": "美股与 CME NQ/ES 全天休市",
+          "gcScheduleZh": "COMEX GC 全天休市",
+          "liquidityNoteZh": "圣诞节美盘与 CME/COMEX 期货全天休市，无盘中流动性。",
+          "affectedInstruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ]
+        }
+      ],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-26",
+      "weekdayZh": "周六",
+      "isWeekend": true,
+      "riskLevel": "calm",
+      "riskBadgeZh": "常规平静",
+      "maxStars": 0,
+      "sessionStatusZh": "周末休市（北京时间周一早间 CME 恢复开盘）",
+      "notices": [],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-27",
+      "weekdayZh": "周日",
+      "isWeekend": true,
+      "riskLevel": "calm",
+      "riskBadgeZh": "常规平静",
+      "maxStars": 0,
+      "sessionStatusZh": "周末休市（北京时间周一早间 CME 恢复开盘）",
+      "notices": [],
+      "clusters": [],
+      "events": []
+    },
+    {
+      "dateBjt": "2026-12-28",
+      "weekdayZh": "周一",
+      "isWeekend": false,
+      "riskLevel": "holiday_thin",
+      "riskBadgeZh": "跨年封盘·低流动",
+      "maxStars": 3,
+      "sessionStatusZh": "欧美圣诞—元旦跨年封盘周（欧美机构封盘结算，流动性偏薄，谨防横盘磨损与假突破）",
+      "notices": [
+        {
+          "kind": "xmas_newyear_thin",
+          "id": "notice:2026-12-28:xmas-newyear-thin",
+          "dateBjt": "2026-12-28",
+          "stars": 3,
+          "titleZh": "欧美圣诞—元旦跨年封盘周",
+          "shortBadgeZh": "跨年封盘·低流动",
+          "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+          "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+          "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+          "affectedInstruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ]
+        },
+        {
+          "kind": "eu_holiday_thin",
+          "id": "notice:2026-12-28:uk-boxing-day",
+          "dateBjt": "2026-12-28",
+          "stars": 3,
+          "titleZh": "英国节礼日",
+          "shortBadgeZh": "欧盘休市",
+          "nqEsScheduleZh": "CME NQ/ES 与美股照常开盘，欧盘成交偏清淡",
+          "gcScheduleZh": "COMEX GC 照常开盘，伦敦金/欧盘休市",
+          "liquidityNoteZh": "伦敦/欧盘休市，北京时间 15:00-20:00 欧盘时段流动性偏薄，重点看美盘。",
+          "affectedInstruments": [
+            "NQ",
+            "ES",
+            "GC"
+          ]
+        }
+      ],
+      "clusters": [],
+      "events": []
+    }
+  ],
+  "upcomingNotices": [
+    {
+      "kind": "quadruple_witching",
+      "id": "notice:2026-12-18:quadruple-witching",
+      "dateBjt": "2026-12-18",
+      "stars": 4,
+      "titleZh": "美股四巫日（NQ/ES 季月交割）",
+      "shortBadgeZh": "四巫日",
+      "nqEsScheduleZh": "CME NQ/ES 正常交易，季月股指期货与期权集中到期交割",
+      "gcScheduleZh": "COMEX GC 正常交易",
+      "liquidityNoteZh": "四巫日叠加 NQ/ES 季月交割，尾盘与开盘波动放大，需留意主力合约换月与移仓滑点。",
+      "affectedInstruments": [
+        "NQ",
+        "ES"
+      ]
+    },
+    {
+      "kind": "xmas_newyear_thin",
+      "id": "notice:2026-12-23:xmas-newyear-thin",
+      "dateBjt": "2026-12-23",
+      "stars": 3,
+      "titleZh": "欧美圣诞—元旦跨年封盘周",
+      "shortBadgeZh": "跨年封盘·低流动",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+      "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+      "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "early_close",
+      "id": "notice:2026-12-24:christmas-eve",
+      "dateBjt": "2026-12-24",
+      "stars": 4,
+      "titleZh": "圣诞节前夕（平安夜）",
+      "shortBadgeZh": "半日市·提前休市",
+      "nqEsScheduleZh": "美股 13:00 ET（次日 02:00 BJT）收盘，CME NQ/ES 12:15 CT（次日 02:15 BJT）提前休市",
+      "gcScheduleZh": "COMEX GC 12:45 CT（次日 02:45 BJT）提前休市",
+      "liquidityNoteZh": "美股半日交易且 CME/COMEX 同步提前停盘，午后流动性骤降，注意提前平仓与撤单。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "full_close",
+      "id": "notice:2026-12-25:christmas-day",
+      "dateBjt": "2026-12-25",
+      "stars": 5,
+      "titleZh": "圣诞节",
+      "shortBadgeZh": "全天休市",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 全天休市",
+      "gcScheduleZh": "COMEX GC 全天休市",
+      "liquidityNoteZh": "圣诞节美盘与 CME/COMEX 期货全天休市，无盘中流动性。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "xmas_newyear_thin",
+      "id": "notice:2026-12-28:xmas-newyear-thin",
+      "dateBjt": "2026-12-28",
+      "stars": 3,
+      "titleZh": "欧美圣诞—元旦跨年封盘周",
+      "shortBadgeZh": "跨年封盘·低流动",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+      "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+      "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "eu_holiday_thin",
+      "id": "notice:2026-12-28:uk-boxing-day",
+      "dateBjt": "2026-12-28",
+      "stars": 3,
+      "titleZh": "英国节礼日",
+      "shortBadgeZh": "欧盘休市",
+      "nqEsScheduleZh": "CME NQ/ES 与美股照常开盘，欧盘成交偏清淡",
+      "gcScheduleZh": "COMEX GC 照常开盘，伦敦金/欧盘休市",
+      "liquidityNoteZh": "伦敦/欧盘休市，北京时间 15:00-20:00 欧盘时段流动性偏薄，重点看美盘。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "xmas_newyear_thin",
+      "id": "notice:2026-12-29:xmas-newyear-thin",
+      "dateBjt": "2026-12-29",
+      "stars": 3,
+      "titleZh": "欧美圣诞—元旦跨年封盘周",
+      "shortBadgeZh": "跨年封盘·低流动",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+      "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+      "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "xmas_newyear_thin",
+      "id": "notice:2026-12-30:xmas-newyear-thin",
+      "dateBjt": "2026-12-30",
+      "stars": 3,
+      "titleZh": "欧美圣诞—元旦跨年封盘周",
+      "shortBadgeZh": "跨年封盘·低流动",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+      "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+      "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "xmas_newyear_thin",
+      "id": "notice:2026-12-31:xmas-newyear-thin",
+      "dateBjt": "2026-12-31",
+      "stars": 3,
+      "titleZh": "欧美圣诞—元旦跨年封盘周",
+      "shortBadgeZh": "跨年封盘·低流动",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 照常开盘，欧美机构封盘成交明显萎缩",
+      "gcScheduleZh": "COMEX GC 照常开盘，盘口偏薄易现无量长影线",
+      "liquidityNoteZh": "欧美银行与基金跨年封盘结算，流动性明显变差，易横盘磨损或假突破，宜轻仓见好就收。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "pre_holiday_thin",
+      "id": "notice:2026-12-31:pre-holiday-new-years-day",
+      "dateBjt": "2026-12-31",
+      "stars": 3,
+      "titleZh": "美股节前最后交易日（次日美国元旦休市）",
+      "shortBadgeZh": "节前尾盘转差",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 正常开盘，美盘中后段机构常提前离场",
+      "gcScheduleZh": "COMEX GC 正常开盘，美盘尾盘流动性转差",
+      "liquidityNoteZh": "下一交易日为美国元旦美股休市，美盘中后段机构多提前平仓离场，尾盘点差易扩大，忌重仓过节。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "month_end_rebalance",
+      "id": "notice:2026-12-31:month-end-rebalance",
+      "dateBjt": "2026-12-31",
+      "stars": 3,
+      "titleZh": "月末/季末最后交易日（机构调仓）",
+      "shortBadgeZh": "季末调仓",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 正常开盘，15:50 ET 尾盘常现养老金/指数再平衡资金流",
+      "gcScheduleZh": "COMEX GC 正常开盘，11:00 ET 伦敦定盘前后留意突发性单边资金流",
+      "liquidityNoteZh": "月末/季末最后交易日，11:00 ET 伦敦定盘与 15:50 ET 美股尾盘常出现养老金/指数再平衡资金流。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    },
+    {
+      "kind": "full_close",
+      "id": "notice:2027-01-01:new-years-day",
+      "dateBjt": "2027-01-01",
+      "stars": 5,
+      "titleZh": "美国元旦",
+      "shortBadgeZh": "全天休市",
+      "nqEsScheduleZh": "美股与 CME NQ/ES 全天休市",
+      "gcScheduleZh": "COMEX GC 全天休市",
+      "liquidityNoteZh": "美国元旦美盘与 CME/COMEX 期货全天休市，无盘中流动性。",
+      "affectedInstruments": [
+        "NQ",
+        "ES",
+        "GC"
+      ]
+    }
+  ]
+}
