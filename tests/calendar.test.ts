@@ -87,27 +87,6 @@ test('NQ/ES/GC star classification matches empirical calibration, multipliers, a
       titleZh: '美国核心CPI月率',
       mult: { avg: 2.0, nq: 2.3, es: 2.1, gc: 1.8 },
     },
-    {
-      raw: makeRaw({ title: 'Main Refinancing Rate', currency: 'EUR' }),
-      stars: 5,
-      titleZh: '欧洲央行利率决议',
-      instruments: ['GC', 'NQ', 'ES'],
-      mult: null,
-    },
-    {
-      raw: makeRaw({ title: 'BOJ Policy Rate', currency: 'JPY' }),
-      stars: 5,
-      titleZh: '日本央行利率决议',
-      instruments: ['GC', 'NQ', 'ES'],
-      mult: null,
-    },
-    {
-      raw: makeRaw({ title: 'Official Bank Rate', currency: 'GBP' }),
-      stars: 5,
-      titleZh: '英国央行利率决议',
-      instruments: ['GC', 'NQ', 'ES'],
-      mult: null,
-    },
 
     // 4-star catalysts
     {
@@ -158,20 +137,44 @@ test('NQ/ES/GC star classification matches empirical calibration, multipliers, a
       titleZh: '美国30年期国债拍卖',
       mult: null,
     },
+
+    // 3-star catalysts (empirically calibrated PPI, Core PCE, GDP, Retail Sales, ECB, BoJ, ADP, Flash PMI)
+    {
+      raw: makeRaw({ title: 'Main Refinancing Rate', currency: 'EUR' }),
+      stars: 3,
+      titleZh: '欧洲央行利率决议',
+      instruments: ['NQ', 'ES', 'GC'],
+      mult: { avg: 1.3, nq: 1.3, es: 1.5, gc: 1.1 },
+    },
     {
       raw: makeRaw({ title: 'ECB Press Conference', currency: 'EUR' }),
-      stars: 4,
+      stars: 3,
       titleZh: '欧洲央行新闻发布会',
-      mult: null,
+      instruments: ['NQ', 'ES', 'GC'],
+      mult: { avg: 1.3, nq: 1.4, es: 1.4, gc: 1.2 },
+    },
+    {
+      raw: makeRaw({ title: 'BOJ Policy Rate', currency: 'JPY' }),
+      stars: 3,
+      titleZh: '日本央行利率决议',
+      instruments: ['NQ', 'ES', 'GC'],
+      mult: { avg: 1.3, nq: 1.5, es: 1.3, gc: 1.2 },
+    },
+    // Empirically demoted BoE (1.06x) & BoJ Press Conf (1.00x)
+    {
+      raw: makeRaw({ title: 'Official Bank Rate', currency: 'GBP' }),
+      stars: 2,
+      titleZh: '英国央行利率决议',
+      instruments: ['GC', 'NQ', 'ES'],
+      mult: { avg: 1.1, nq: 1.0, es: 1.0, gc: 1.2 },
     },
     {
       raw: makeRaw({ title: 'BOJ Press Conference', currency: 'JPY' }),
-      stars: 4,
+      stars: 1,
       titleZh: '日本央行新闻发布会',
-      mult: null,
+      instruments: ['NQ', 'ES', 'GC'],
+      mult: { avg: 1.0, nq: 1.0, es: 1.1, gc: 0.9 },
     },
-
-    // 3-star catalysts (empirically calibrated PPI, Core PCE, GDP, Retail Sales, ADP, Flash PMI)
     {
       raw: makeRaw({ title: 'Core PPI m/m', upstreamTier: 'high' }),
       stars: 3,
@@ -493,25 +496,33 @@ test('concurrent same-currency releases cluster into 1 concise EventCluster with
       previous: '0.3%',
     }),
     makeRaw({
+      title: 'Main Refinancing Rate',
+      currency: 'EUR',
+      utcIso: '2026-12-17T13:15:00Z',
+      forecast: '2.15%',
+      previous: '2.15%',
+    }),
+    makeRaw({
+      title: 'Deposit Facility Rate',
+      currency: 'EUR',
+      utcIso: '2026-12-17T13:15:00Z',
+      forecast: '2.00%',
+      previous: '2.00%',
+    }),
+    makeRaw({
+      title: 'Monetary Policy Statement',
+      currency: 'EUR',
+      utcIso: '2026-12-17T13:15:00Z',
+      forecast: null,
+      previous: null,
+    }),
+    // Empirically demoted 2★ BoE should be excluded from default minStars=3
+    makeRaw({
       title: 'Official Bank Rate',
       currency: 'GBP',
       utcIso: '2026-12-17T12:00:00Z',
       forecast: '4.25%',
       previous: '4.00%',
-    }),
-    makeRaw({
-      title: 'Monetary Policy Summary',
-      currency: 'GBP',
-      utcIso: '2026-12-17T12:00:00Z',
-      forecast: null,
-      previous: null,
-    }),
-    makeRaw({
-      title: 'MPC Official Bank Rate Votes',
-      currency: 'GBP',
-      utcIso: '2026-12-17T12:00:00Z',
-      forecast: '5-0-4',
-      previous: '9-0-0',
     }),
   ]);
 
@@ -526,13 +537,14 @@ test('concurrent same-currency releases cluster into 1 concise EventCluster with
   assert.equal(ppiCluster.compactTitleZh, '美国PPI/核心PPI');
   assert.equal(ppiCluster.eventIds.length, 2);
 
-  const boeCluster = clusters[1];
-  assert.ok(boeCluster !== undefined);
-  assert.equal(boeCluster.timeBjt, '20:00');
-  assert.equal(boeCluster.maxStars, 5);
-  assert.equal(boeCluster.maxMultAvg, null);
-  assert.equal(boeCluster.compactTitleZh, '英国央行利率决议');
-  assert.equal(boeCluster.eventIds.length, 3);
+  const ecbCluster = clusters[1];
+  assert.ok(ecbCluster !== undefined);
+  assert.equal(ecbCluster.timeBjt, '21:15');
+  assert.equal(ecbCluster.maxStars, 3);
+  assert.equal(ecbCluster.maxMultAvg, 1.3);
+  assert.equal(ecbCluster.compactTitleZh, '欧洲央行利率决议');
+  // Main Refinancing Rate & Deposit Facility Rate deduplicate on ruleId='ecb-rate', leaving ecb-rate + ecb-policy-statement
+  assert.equal(ecbCluster.eventIds.length, 2);
 });
 
 test('buildFeedSnapshot derives day risk levels across macro, holiday, and informational liquidity days', () => {
@@ -543,8 +555,9 @@ test('buildFeedSnapshot derives day risk levels across macro, holiday, and infor
       makeRaw({ title: 'Core PPI m/m', utcIso: '2026-12-15T13:30:00Z' }),
       makeRaw({ title: 'PPI m/m', utcIso: '2026-12-15T13:30:00Z' }),
       makeRaw({ title: 'ISM Manufacturing PMI', utcIso: '2026-12-16T15:00:00Z' }),
-      makeRaw({ title: 'Main Refinancing Rate', currency: 'EUR', utcIso: '2026-12-17T13:15:00Z' }),
-      makeRaw({ title: 'Retail Sales m/m', utcIso: '2026-12-21T13:30:00Z' }),
+      makeRaw({ title: 'CPI y/y', utcIso: '2026-12-17T13:30:00Z' }),
+      makeRaw({ title: 'Main Refinancing Rate', currency: 'EUR', utcIso: '2026-12-21T13:15:00Z' }),
+      makeRaw({ title: 'Official Bank Rate', currency: 'GBP', utcIso: '2026-12-22T12:00:00Z' }),
     ],
     sources: {
       primary: 'forexfactory',
@@ -560,9 +573,10 @@ test('buildFeedSnapshot derives day risk levels across macro, holiday, and infor
 
   assert.equal(findDay('2026-12-15')?.riskLevel, 'elevated'); // 3★ PPI
   assert.equal(findDay('2026-12-16')?.riskLevel, 'high'); // 4★ ISM Mfg
-  assert.equal(findDay('2026-12-17')?.riskLevel, 'extreme'); // 5★ ECB
+  assert.equal(findDay('2026-12-17')?.riskLevel, 'extreme'); // 5★ CPI
   assert.equal(findDay('2026-12-18')?.riskLevel, 'high'); // Quadruple Witching
-  assert.equal(findDay('2026-12-21')?.riskLevel, 'elevated'); // 3★ Retail Sales
+  assert.equal(findDay('2026-12-21')?.riskLevel, 'elevated'); // 3★ ECB (empirically calibrated)
+  assert.equal(findDay('2026-12-22')?.riskLevel, 'calm'); // 2★ BoE excluded from 3★+ default feed
   assert.equal(findDay('2026-12-23')?.riskLevel, 'holiday_thin'); // xmas_newyear_thin
   assert.equal(findDay('2026-12-24')?.riskLevel, 'holiday_thin'); // Christmas Eve early close
   assert.equal(findDay('2026-12-25')?.riskLevel, 'holiday_closed'); // Christmas Day full close

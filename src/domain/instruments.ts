@@ -51,6 +51,12 @@ const CLAIMS_MULT: VolatilityMultiplier = { avg: 1.2, nq: 1.1, es: 1.2, gc: 1.2 
 const UOM_MULT: VolatilityMultiplier = { avg: 1.1, nq: 1.1, es: 1.1, gc: 1.2 };
 const JOLTS_MULT: VolatilityMultiplier = { avg: 1.1, nq: 1.1, es: 1.0, gc: 1.2 };
 const DURABLE_MULT: VolatilityMultiplier = { avg: 1.0, nq: 1.0, es: 1.0, gc: 1.0 };
+// Empirically measured on 2018-2026 15m NAS100/SPX500/XAUUSD K-lines via scripts/measure_cb_multipliers.py
+const ECB_MULT: VolatilityMultiplier = { avg: 1.3, nq: 1.3, es: 1.5, gc: 1.1 };
+const ECB_PRESS_CONF_MULT: VolatilityMultiplier = { avg: 1.3, nq: 1.4, es: 1.4, gc: 1.2 };
+const BOJ_MULT: VolatilityMultiplier = { avg: 1.3, nq: 1.5, es: 1.3, gc: 1.2 };
+const BOJ_PRESS_CONF_MULT: VolatilityMultiplier = { avg: 1.0, nq: 1.0, es: 1.1, gc: 0.9 };
+const BOE_MULT: VolatilityMultiplier = { avg: 1.1, nq: 1.0, es: 1.0, gc: 1.2 };
 
 const FOMC_TIP =
   '14:00 声明与 14:30 发布会常走两波双向扫盘，黄金实测达平时 5.2×，勿用窄止损硬扛。';
@@ -65,6 +71,12 @@ const GDP_TIP = '分清初值与修正值，初值盘前节奏偏快，修正值
 const RETAIL_TIP = '常引发开盘前十来分钟短脉冲，很少单独改写全天波幅。';
 const UOM_TIP = '样本较小，很少掀大浪，按美股开盘自身节奏应对。';
 const DURABLE_TIP = '易受波音大飞机订单扭曲，三品种历史波幅均无明显加成。';
+const ECB_TIP =
+  '2018-2026 剔除美盘 8:30 重大数据实测 1.3×（NQ 1.3× / ES 1.5× / GC 1.1×），2022 后纯盘前 15 分钟脉冲约 1.5×，远低于 FOMC/CPI。';
+const BOJ_TIP =
+  '2022-2026 加息周期实测中位 1.3×（NQ 1.5× / ES 1.3× / GC 1.2×），但尾部 p90 达 3.7×（2022-12-20 曾现 NQ/ES 6.4×-7.0×），亚盘持仓防意外。';
+const BOE_TIP =
+  '2018-2026 纯美东 07:00 实测仅 1.1×（NQ 1.0× / ES 1.0× / GC 1.2×，超级周四仅 1.1×），低于美国初请，已降级移出 3★+ 提醒。';
 
 function detectPeriodSuffix(rawTitle: string): string {
   if (/\b(?:m\/m|mom)\b/i.test(rawTitle)) {
@@ -171,37 +183,6 @@ export const EVENT_TIER_REGISTRY: readonly EventTierRule[] = [
     volatilityMult: FOMC_MULT,
     traderTipZh: FOMC_TIP,
   },
-  {
-    id: 'ecb-rate',
-    currency: 'EUR',
-    pattern: /\b(?:main\s+refinancing\s+rate|ecb\s+interest\s+rate\s+decision|deposit\s+facility\s+rate)\b/i,
-    stars: 5,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '欧洲央行利率决议',
-    volatilityMult: null,
-    traderTipZh: '欧央行利率路径牵动欧元与美元指数，常向黄金与美股盘前纳指传导急波。',
-  },
-  {
-    id: 'boj-rate',
-    currency: 'JPY',
-    pattern: /\b(?:boj\s+(?:policy|interest)\s+rate(?:\s+decision)?|short[\s-]?term\s+policy\s+rate)\b/i,
-    stars: 5,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '日本央行利率决议',
-    volatilityMult: null,
-    traderTipZh: '日央行政策意外易触发日元套息平仓，亚盘至美盘常向黄金与纳指外溢剧震。',
-  },
-  {
-    id: 'boe-rate',
-    currency: 'GBP',
-    pattern: /\b(?:official\s+bank\s+rate|boe\s+interest\s+rate\s+decision)\b/i,
-    exclude: /\bvotes?\b/i,
-    stars: 5,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '英国央行利率决议',
-    volatilityMult: null,
-    traderTipZh: '英央行利率与投票分歧易扰动欧债收益率与美元指数，短线外溢至黄金与股指。',
-  },
 
   // 4★ catalysts
   {
@@ -285,36 +266,6 @@ export const EVENT_TIER_REGISTRY: readonly EventTierRule[] = [
     titleZh: '美国30年期国债拍卖',
     volatilityMult: null,
     traderTipZh: '超长端国债拍卖直击长债收益率，认购偏弱时留意午后黄金与科技股承压。',
-  },
-  {
-    id: 'ecb-press-conf',
-    currency: 'EUR',
-    pattern: /\becb\s+press\s+conference\b/i,
-    stars: 4,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '欧洲央行新闻发布会',
-    volatilityMult: null,
-    traderTipZh: '欧央行行长措辞与问答常修正利率路径预期，留意美元指数与黄金联动。',
-  },
-  {
-    id: 'boj-press-conf',
-    currency: 'JPY',
-    pattern: /\bboj\s+press\s+conference\b/i,
-    stars: 4,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '日本央行新闻发布会',
-    volatilityMult: null,
-    traderTipZh: '日央行行长释放加息或汇市信号时，日元急波易外溢至亚欧盘黄金与纳指。',
-  },
-  {
-    id: 'boe-press-conf',
-    currency: 'GBP',
-    pattern: /\bboe\s+press\s+conference\b/i,
-    stars: 4,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '英国央行新闻发布会',
-    volatilityMult: null,
-    traderTipZh: '英央行前瞻指引变化易牵动欧债收益率与英镑急波，短线外溢至黄金。',
   },
 
   // 3★ catalysts
@@ -445,47 +396,129 @@ export const EVENT_TIER_REGISTRY: readonly EventTierRule[] = [
     traderTipZh: '服务业景气初值与价格分项偏离预期时，留意美债收益率与股指短线反应。',
   },
   {
+    id: 'ecb-rate',
+    currency: 'EUR',
+    pattern: /\b(?:main\s+refinancing\s+rate|ecb\s+interest\s+rate\s+decision|deposit\s+facility\s+rate)\b/i,
+    stars: 3,
+    instruments: ALL_US_FOCUS,
+    titleZh: '欧洲央行利率决议',
+    volatilityMult: ECB_MULT,
+    traderTipZh: ECB_TIP,
+  },
+  {
+    id: 'ecb-policy-statement',
+    currency: 'EUR',
+    pattern: /\b(?:ecb\s+)?monetary\s+policy\s+statement\b/i,
+    stars: 3,
+    instruments: ALL_US_FOCUS,
+    titleZh: '欧洲央行货币政策声明',
+    volatilityMult: ECB_MULT,
+    traderTipZh: ECB_TIP,
+  },
+  {
+    id: 'ecb-press-conf',
+    currency: 'EUR',
+    pattern: /\becb\s+press\s+conference\b/i,
+    stars: 3,
+    instruments: ALL_US_FOCUS,
+    titleZh: '欧洲央行新闻发布会',
+    volatilityMult: ECB_PRESS_CONF_MULT,
+    traderTipZh:
+      '剔除美盘重大数据实测 1.3×（NQ/ES 约 1.4×、GC 1.2×），常与 21:30 美盘初请重叠，留意行长意外表态。',
+  },
+  {
+    id: 'boj-rate',
+    currency: 'JPY',
+    pattern: /\b(?:boj\s+(?:policy|interest)\s+rate(?:\s+decision)?|short[\s-]?term\s+policy\s+rate)\b/i,
+    stars: 3,
+    instruments: ALL_US_FOCUS,
+    titleZh: '日本央行利率决议',
+    volatilityMult: BOJ_MULT,
+    traderTipZh: BOJ_TIP,
+  },
+  {
+    id: 'boj-policy-statement',
+    currency: 'JPY',
+    pattern: /\b(?:boj\s+)?monetary\s+policy\s+statement\b/i,
+    stars: 3,
+    instruments: ALL_US_FOCUS,
+    titleZh: '日本央行货币政策声明',
+    volatilityMult: BOJ_MULT,
+    traderTipZh: BOJ_TIP,
+  },
+
+  // 2★ / 1★ empirically demoted catalysts (excluded from 3★+ schedule & T-60min alerts)
+  {
+    id: 'boe-rate',
+    currency: 'GBP',
+    pattern: /\b(?:official\s+bank\s+rate|boe\s+interest\s+rate\s+decision)\b/i,
+    exclude: /\bvotes?\b/i,
+    stars: 2,
+    instruments: SPILLOVER_FOCUS,
+    titleZh: '英国央行利率决议',
+    volatilityMult: BOE_MULT,
+    traderTipZh: BOE_TIP,
+  },
+  {
+    id: 'boe-press-conf',
+    currency: 'GBP',
+    pattern: /\bboe\s+press\s+conference\b/i,
+    stars: 2,
+    instruments: SPILLOVER_FOCUS,
+    titleZh: '英国央行新闻发布会',
+    volatilityMult: BOE_MULT,
+    traderTipZh: BOE_TIP,
+  },
+  {
     id: 'boe-policy-summary',
     currency: 'GBP',
     pattern: /\b(?:monetary\s+policy\s+(?:summary|statement|report))\b/i,
-    stars: 3,
+    stars: 2,
     instruments: SPILLOVER_FOCUS,
     titleZh: '英国央行货币政策纪要',
-    volatilityMult: null,
-    traderTipZh: '配合英央行决议公布，留意政策指引对欧债收益率与黄金的短线溢出。',
+    volatilityMult: BOE_MULT,
+    traderTipZh: BOE_TIP,
   },
   {
     id: 'boe-rate-votes',
     currency: 'GBP',
     pattern: /\bmpc\s+official\s+bank\s+rate\s+votes\b/i,
-    stars: 3,
+    stars: 2,
     instruments: SPILLOVER_FOCUS,
     titleZh: '英国央行利率投票比例',
-    volatilityMult: null,
-    traderTipZh: '投票分歧超出预期时，欧盘时段易带动英镑与黄金出现短脉冲。',
+    volatilityMult: BOE_MULT,
+    traderTipZh: BOE_TIP,
   },
   {
-    id: 'ecb-policy-statement',
+    id: 'ecb-meeting-accounts',
     currency: 'EUR',
-    pattern: /\b(?:ecb\s+)?monetary\s+policy\s+(?:statement|meeting\s+accounts)\b/i,
-    stars: 3,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '欧洲央行货币政策声明',
+    pattern: /\b(?:ecb\s+)?monetary\s+policy\s+meeting\s+accounts\b/i,
+    stars: 2,
+    instruments: ALL_US_FOCUS,
+    titleZh: '欧洲央行货币政策会议纪要',
     volatilityMult: null,
-    traderTipZh: '欧央行声明措辞变化常经由美元指数与欧债收益率向黄金短线传导。',
+    traderTipZh: '旧会议讨论详稿，常规对美股指与黄金影响有限。',
   },
   {
-    id: 'boj-policy-statement',
+    id: 'boj-secondary-report',
     currency: 'JPY',
-    pattern: /\b(?:boj\s+)?(?:monetary\s+policy\s+statement|summary\s+of\s+opinions|outlook\s+report)\b/i,
-    stars: 3,
-    instruments: SPILLOVER_FOCUS,
-    titleZh: '日本央行货币政策声明',
+    pattern: /\b(?:boj\s+)?(?:summary\s+of\s+opinions|outlook\s+report)\b/i,
+    stars: 2,
+    instruments: ALL_US_FOCUS,
+    titleZh: '日本央行意见摘要与展望报告',
     volatilityMult: null,
-    traderTipZh: '日央行声明或意见摘要偏鹰时，留意亚盘日元急升对黄金与纳指的传导。',
+    traderTipZh: '日央行辅助政策文件，常规波幅有限，仅明显鹰派转向时留意亚盘日元。',
   },
-
-  // 2★ / 1★ empirically demoted catalysts (excluded from 3★+ schedule & T-60min alerts)
+  {
+    id: 'boj-press-conf',
+    currency: 'JPY',
+    pattern: /\bboj\s+press\s+conference\b/i,
+    stars: 1,
+    instruments: ALL_US_FOCUS,
+    titleZh: '日本央行新闻发布会',
+    volatilityMult: BOJ_PRESS_CONF_MULT,
+    traderTipZh: '2018-2026 15:30 JST 发布会实测仅 1.0×（无显著波幅加成），常规无需特意盯盘。',
+  },
   {
     id: 'us-initial-jobless-claims',
     currency: 'USD',
